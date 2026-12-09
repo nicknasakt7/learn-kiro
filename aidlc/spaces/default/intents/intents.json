@@ -1,0 +1,26 @@
+[
+  {
+    "uuid": "01a253e1-73bf-70f0-ad63-6e2bb5fe6370",
+    "slug": "csv-learner-import",
+    "dirName": "261208-csv-learner-import",
+    "scope": "feature",
+    "status": "in-flight",
+    "request": "bf5ee2a9"
+  },
+  {
+    "uuid": "01a2548c-794f-7a3b-aefd-d379c82c24ae",
+    "slug": "expense-tracker",
+    "dirName": "261208-expense-tracker",
+    "scope": "express",
+    "status": "complete",
+    "request": "dfa84b9d"
+  },
+  {
+    "uuid": "01a25890-a6c1-7699-940c-c3d809a761d9",
+    "slug": "salon-queue-booking",
+    "dirName": "261209-salon-queue-booking",
+    "scope": "req-to-prototype",
+    "status": "in-flight",
+    "request": "ef9f64d2"
+  }
+]

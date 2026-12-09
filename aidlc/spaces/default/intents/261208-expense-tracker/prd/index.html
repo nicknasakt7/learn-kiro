@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRD: กล่องเงิน (Expense Tracker)</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { --ink: #16212e; --mut: #5b6370; --line: #dde2e8; --bg: #f4f6f9; --pri: #0f9d8a; --pri-d: #0b7f70; --card: #fff; }
+  body { margin: 0; font-family: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+  a { color: var(--pri-d); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .hero { background: linear-gradient(135deg, var(--pri), #1fb5a0); color: #fff; padding: 28px 20px 22px; }
+  .hero .inner, .wrap { max-width: 1100px; margin: 0 auto; }
+  .hero h1 { margin: 0; font-size: 26px; }
+  .hero p { margin: 6px 0 0; opacity: .92; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .meta span { background: rgba(255,255,255,.18); border-radius: 999px; padding: 3px 12px; font-size: 13px; }
+  .layout { display: grid; grid-template-columns: 230px 1fr; gap: 20px; padding: 20px; max-width: 1140px; margin: 0 auto; }
+  nav.toc { position: sticky; top: 16px; align-self: start; background: var(--card); border-radius: 14px; padding: 12px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+  nav.toc a { display: block; padding: 8px 10px; border-radius: 8px; text-decoration: none; color: var(--ink); font-size: 14px; min-height: 40px; }
+  nav.toc a:hover { background: var(--bg); }
+  nav.toc .grp { font-size: 11px; color: var(--mut); text-transform: uppercase; letter-spacing: .05em; margin: 10px 10px 2px; }
+  section { background: var(--card); border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(15,23,42,.06); scroll-margin-top: 16px; }
+  section h2 { margin: 0 0 6px; font-size: 20px; }
+  section .src { font-size: 12.5px; color: var(--mut); margin: 0 0 12px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-decoration: none; color: var(--ink); display: block; background: #fff; transition: box-shadow .15s, border-color .15s; }
+  .card:hover { border-color: var(--pri); box-shadow: 0 4px 14px rgba(15,157,138,.15); }
+  .card .ic { font-size: 22px; }
+  .card b { display: block; margin: 4px 0 2px; }
+  .card small { color: var(--mut); display: block; }
+  .card .go { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--pri-d); font-weight: 600; }
+  .card.soon { border-style: dashed; opacity: .75; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; }
+  .id { font-family: ui-monospace, Menlo, monospace; font-weight: 700; white-space: nowrap; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; background: #e8f7f4; color: var(--pri-d); }
+  .pill.out { background: #fdecec; color: #b42318; }
+  .pill.q { background: #fff4d6; color: #8a5a00; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filters button { font: inherit; font-size: 13px; min-height: 36px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0 12px; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  input.search { font: inherit; width: 100%; min-height: 42px; border: 1.5px solid var(--line); border-radius: 10px; padding: 0 12px; margin-bottom: 10px; }
+  details { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  details summary { cursor: pointer; font-weight: 600; min-height: 28px; }
+  ul.tight { margin: 6px 0 0; padding-left: 20px; }
+  .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .role { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .role h3 { margin: 0 0 6px; font-size: 15px; }
+  .role ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .status { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .step { border-radius: 10px; padding: 10px; font-size: 13px; border: 1px solid var(--line); }
+  .step.done { background: #e8f7f4; border-color: #b6e6dc; }
+  .step.now { background: #fff4d6; border-color: #f2d37a; }
+  .step b { display: block; }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; padding: 12px; } nav.toc { position: static; } }
+</style>
+</head>
+<body>
+<header class="hero"><div class="inner">
+  <h1>PRD: กล่องเงิน (Expense Tracker)</h1>
+  <p>เอกสารหลักของโครงการ ทุกตำแหน่งที่มีคำถามเริ่มหาคำตอบจากหน้านี้ ทุกหัวข้อลิงก์ไปยังเอกสารและต้นแบบฉบับเต็ม</p>
+  <div class="meta"><span>MVP</span><span>Web app · Mobile first</span><span>ไม่มีเงินจริง · กรอกตัวเลขเอง</span><span>อัปเดต: ขั้น Design UI</span></div>
+</div></header>
+
+<div class="layout">
+  <nav class="toc" aria-label="สารบัญ">
+    <div class="grp">ภาพรวม</div>
+    <a href="#overview">ภาพรวมโครงการ</a>
+    <a href="#prototypes">ต้นแบบที่กดดูได้</a>
+    <a href="#status">ความคืบหน้า</a>
+    <div class="grp">รายละเอียด</div>
+    <a href="#goals">เป้าหมายและตัววัด</a>
+    <a href="#people">ผู้ใช้และผู้เกี่ยวข้อง</a>
+    <a href="#scope">ขอบเขต</a>
+    <a href="#reqs">Requirements</a>
+    <a href="#stories">User Stories</a>
+    <a href="#design">Design System</a>
+    <div class="grp">อ้างอิง</div>
+    <a href="#roles">หาคำตอบตามตำแหน่ง</a>
+    <a href="#open">คำถามเปิดและข้อสันนิษฐาน</a>
+    <a href="#docs">เอกสารทั้งหมด</a>
+  </nav>
+
+  <main>
+    <section id="overview">
+      <h2>ภาพรวมโครงการ</h2>
+      <p class="src">ที่มา: <a href="../ideation/intent-capture/intent-statement.md">intent-statement.md</a> · <a href="../ideation/approval-handoff/initiative-brief.md">initiative-brief.md</a></p>
+      <p>Web app ติดตามเงินแบบแบ่งเป็น <b>กล่อง</b> ได้แก่ กล่องหนี้สิน กล่องเงินเก็บ และกล่องเงินใช้รายวัน ผู้ใช้สร้างกล่องเพิ่มเองได้ คล้ายแอป Make ของกสิกร แต่ไม่มีเงินจริง ทุกตัวเลขกรอกเอง ข้อมูลเก็บในเครื่องของผู้ใช้</p>
+      <p>ปัญหาที่แก้มี 3 เรื่องที่สำคัญเท่ากัน: <b>เห็นภาพรวมเงินทุกก้อนในที่เดียว</b> · <b>คุมรายจ่ายรายวันไม่ให้เกินงบ</b> · <b>ติดตามหนี้ว่าจ่ายไปเท่าไหร่ เหลือเท่าไหร่</b></p>
+    </section>
+
+    <section id="prototypes">
+      <h2>ต้นแบบที่กดดูได้</h2>
+      <p class="src">ทุกต้นแบบมีปุ่มสลับ Low-fi / Hi-fi · ที่มา: <a href="../ideation/rough-mockups/wireframes.md">wireframes.md</a></p>
+      <div class="cards">
+        <a class="card" href="../ideation/rough-mockups/prototype/index.html" target="_blank" rel="noopener"><span class="ic">📱</span><b>ต้นแบบที่กดได้</b><small>หน้าจอ S1 ถึง S5 ลองสร้างกล่อง บันทึก และลากย้ายเงินได้จริง</small><span class="go">เปิด Low-fi →</span></a>
+        <a class="card" href="../ideation/rough-mockups/prototype/index.html?fid=hi" target="_blank" rel="noopener"><span class="ic">🎨</span><b>ต้นแบบที่กดได้ (Hi-fi)</b><small>หน้าจอชุดเดียวกัน แบบมีสี ฟอนต์ และเงา (ร่างแรก)</small><span class="go">เปิด Hi-fi →</span></a>
+        <a class="card" href="../ideation/rough-mockups/prototype/user-journey.html" target="_blank" rel="noopener"><span class="ic">🧭</span><b>User Journey</b><small>แบ่งเลน ผู้ใช้ / แอป / ข้อมูลในเครื่อง · UJ-01 ถึง UJ-03</small><span class="go">เปิด →</span></a>
+        <a class="card" href="../ideation/rough-mockups/prototype/user-flow.html" target="_blank" rel="noopener"><span class="ic">🔀</span><b>User Flow</b><small>ภาพหน้าจอพร้อมเส้นจากปุ่มที่กดไปยังจอที่เปิด · 4 flow</small><span class="go">เปิด Low-fi →</span></a>
+        <a class="card" href="../ideation/rough-mockups/prototype/user-flow.html#hi" target="_blank" rel="noopener"><span class="ic">🔀</span><b>User Flow (Hi-fi)</b><small>flow เดียวกัน แสดงหน้าจอแบบ Hi-fi</small><span class="go">เปิด Hi-fi →</span></a>
+        <a class="card" href="../../../../../../design-system/base/index.html?theme=kg" target="_blank" rel="noopener"><span class="ic">🧱</span><b>Base Design System</b><small>component ทุกตัวทุกสถานะ ใช้ร่วมทุกโปรเจกต์ สลับธีมและ Low-fi ได้</small><span class="go">เปิด →</span></a>
+      </div>
+      <h3 style="margin:18px 0 8px;font-size:16px">ฉบับล่าสุด (ขั้น Design UI) ⭐</h3>
+      <div class="cards">
+        <a class="card" href="../inception/refined-mockups/prototype/index.html" target="_blank" rel="noopener" style="border-color:var(--pri)"><span class="ic">📱</span><b>ต้นแบบ Hi-fi ฉบับเต็ม</b><small>ครบทุก story: งบวันนี้และเตือนเกินงบ, จ่ายหนี้เลือกแหล่งเงิน, แก้ไขและลบ, กดค้างก่อนลาก, หน้า S6 สำรองและนำเข้า · ใช้ Base design system · ข้อมูลเก็บในเบราว์เซอร์จริง</small><span class="go">เปิด Hi-fi →</span></a>
+        <a class="card" href="../inception/refined-mockups/prototype/index.html?fid=low" target="_blank" rel="noopener"><span class="ic">📝</span><b>ต้นแบบฉบับเต็ม (Low-fi)</b><small>หน้าจอชุดเดียวกันแบบ wireframe สร้างจาก token โหมด Low-fi</small><span class="go">เปิด Low-fi →</span></a>
+      </div>
+      <p class="src" style="margin-top:12px">การ์ดชุดด้านบนเป็นต้นแบบช่วงแนวคิด (ก่อนขั้น requirement) ยังไม่มีงบรายวัน การเลือกแหล่งเงิน การแก้ไขและลบ และหน้า S6 ให้ใช้ฉบับล่าสุดในการส่งต่องาน</p>
+    </section>
+
+    <section id="status">
+      <h2>ความคืบหน้า</h2>
+      <div class="status" id="steps"></div>
+    </section>
+
+    <section id="goals">
+      <h2>เป้าหมายและตัววัดความสำเร็จ</h2>
+      <p class="src">ที่มา: intent-statement.md และ requirements-analysis Q7</p>
+      <table>
+        <tr><th>ระดับ</th><th>ตัววัด</th><th>อ้างอิง</th></tr>
+        <tr><td>วิธีทำงาน</td><td>นำลำดับงาน requirement ถึงต้นแบบถึง PRD ไปใช้ซ้ำกับงานจริงได้</td><td>intent Q3</td></tr>
+        <tr><td>ตัวแอป</td><td>ผู้ใช้ใหม่สร้างกล่องแรกและบันทึกรายการแรกได้ภายใน 2 นาทีบนมือถือ</td><td class="id">NFR3</td></tr>
+        <tr><td>ตัวแอป</td><td>ยอดทุกกล่องและยอดรวมถูกต้องหลังทุกการทำรายการ ตรวจด้วยการทดสอบอัตโนมัติ</td><td class="id">NFR4</td></tr>
+        <tr><td>ตัวแอป</td><td>ทำได้ทุก flow บนจอ 360px โดยไม่ต้องซูมหรือเลื่อนแนวนอน</td><td class="id">NFR1</td></tr>
+      </table>
+    </section>
+
+    <section id="people">
+      <h2>ผู้ใช้และผู้เกี่ยวข้อง</h2>
+      <p class="src">ที่มา: <a href="../ideation/intent-capture/stakeholder-map.md">stakeholder-map.md</a></p>
+      <table>
+        <tr><th>ใคร</th><th>บทบาท</th></tr>
+        <tr><td>ลูกค้าจำลอง</td><td>ผู้ใช้หลักของแอป (แอปนี้เป็นงานตัวอย่างฝึก flow แบบ BA)</td></tr>
+        <tr><td>BA (เจ้าของงาน)</td><td>ผู้ตัดสินขอบเขตคนเดียว ลองกดต้นแบบแทนลูกค้า</td></tr>
+        <tr><td>UX/UI designer · Developer · QA · DevOps</td><td>รับงานต่อจาก BA ใช้ PRD นี้เป็นที่หาคำตอบ</td></tr>
+      </table>
+    </section>
+
+    <section id="scope">
+      <h2>ขอบเขต</h2>
+      <p class="src">ที่มา: requirements.md (Out of Scope) และ intent Q8</p>
+      <div class="cards">
+        <div class="card"><b>✅ อยู่ในเวอร์ชันแรก</b><ul class="tight">
+          <li>สร้าง แก้ไข ลบกล่อง 4 ประเภท</li><li>งบต่อวัน และเตือนเมื่อเกิน</li><li>เพิ่มเงิน ใช้เงิน จ่ายหนี้ หนี้เพิ่ม</li>
+          <li>แก้ไขและลบรายการ</li><li>ย้ายเงินด้วยการลากวางหรือปุ่ม</li><li>เก็บในเครื่อง สำรองและนำเข้าไฟล์</li></ul></div>
+        <div class="card"><b>⛔ ไม่อยู่ในเวอร์ชันแรก</b><ul class="tight">
+          <li>เชื่อมธนาคาร / เงินจริง</li><li>ล็อกอิน หลายผู้ใช้ sync</li><li>กราฟและรายงานเชิงลึก</li>
+          <li>Push notification</li><li>เป้าหมายเงินเก็บ, เปอร์เซ็นต์หนี้</li><li>หลายสกุลเงิน</li></ul></div>
+      </div>
+    </section>
+
+    <section id="reqs">
+      <h2>Requirements</h2>
+      <p class="src">ฉบับเต็มพร้อมเงื่อนไขทดสอบ (Given / When / Then): <a href="../inception/requirements-analysis/requirements.md">requirements.md</a> · ตารางนี้เป็นสรุป ถ้าข้อความต่างกัน ให้ยึด requirements.md</p>
+      <input class="search" id="q" type="search" placeholder="ค้นหา เช่น หนี้ งบ ลาก" aria-label="ค้นหา requirement">
+      <div class="filters" id="flt"></div>
+      <table><thead><tr><th>รหัส</th><th>เรื่อง</th><th>สรุป</th></tr></thead><tbody id="rt"></tbody></table>
+    </section>
+
+    <section id="stories">
+      <h2>User Stories</h2>
+      <p class="src">ที่มา: <a href="../inception/user-stories/stories.md">stories.md</a> · <a href="../inception/user-stories/personas.md">personas.md</a> · ทุก story เขียนจากมุมของ P1 ฝน คนวัยทำงานที่แบ่งเงินเป็นก้อน</p>
+      <div class="cards" style="margin-bottom:12px">
+        <a class="card" href="stories.html" target="_blank" rel="noopener"><span class="ic">📚</span><b>User Stories ทั้งหมด</b><small>16 stories แต่ละ story มี flow ทีละขั้น กดรหัสหน้าจอเพื่อเปิดในต้นแบบ และมีเงื่อนไขทดสอบ Given / When / Then</small><span class="go">เปิด →</span></a>
+      </div>
+      <table>
+        <tr><th>กลุ่ม</th><th>Stories</th><th>ความสำคัญ</th></tr>
+        <tr><td>US1 เริ่มใช้ครั้งแรก (UJ-01)</td><td><a href="stories.html#US1.1">US1.1</a> สร้างกล่องแรก · <a href="stories.html#US1.2">US1.2</a> ภาพรวมเงินและหนี้ · <a href="stories.html#US1.3">US1.3</a> ตั้งงบต่อวัน</td><td>Must</td></tr>
+        <tr><td>US2 บันทึกรายจ่าย (UJ-02)</td><td><a href="stories.html#US2.1">US2.1</a> ใช้เงินหรือเพิ่มเงิน · <a href="stories.html#US2.2">US2.2</a> ยอดใช้วันนี้เทียบงบ</td><td>Must</td></tr>
+        <tr><td>US3 ย้ายเงินและจ่ายหนี้ (UJ-03)</td><td><a href="stories.html#US3.1">US3.1</a> ลากเพื่อย้าย · <a href="stories.html#US3.2">US3.2</a> ย้ายด้วยปุ่ม · <a href="stories.html#US3.3">US3.3</a> จ่ายหนี้ · <a href="stories.html#US3.4">US3.4</a> หนี้เพิ่ม</td><td>Must</td></tr>
+        <tr><td>US4 จัดการกล่องและรายการ</td><td><a href="stories.html#US4.1">US4.1</a> แก้กล่อง · <a href="stories.html#US4.2">US4.2</a> ลบกล่อง · <a href="stories.html#US4.3">US4.3</a> แก้รายการ · <a href="stories.html#US4.4">US4.4</a> ลบรายการ</td><td>Must</td></tr>
+        <tr><td>US5 ข้อมูล</td><td><a href="stories.html#US5.1">US5.1</a> ข้อมูลอยู่หลังปิดแอป (Must) · <a href="stories.html#US5.2">US5.2</a> สำรอง · <a href="stories.html#US5.3">US5.3</a> นำเข้า</td><td>Should</td></tr>
+      </table>
+    </section>
+
+    <section id="design">
+      <h2>Design System</h2>
+      <p class="src">ที่มา: <a href="../inception/refined-mockups/design-system-mapping.md">design-system-mapping.md</a> · Base อยู่ที่โฟลเดอร์ <code>design-system/</code> ที่ราก LearnKiro ใช้ร่วมกันทุกโปรเจกต์ แต่ละโปรเจกต์ปรับผ่านไฟล์ธีมเท่านั้น</p>
+      <div class="cards">
+        <a class="card" href="../../../../../../design-system/base/index.html" target="_blank" rel="noopener"><span class="ic">🧱</span><b>Base Design System</b><small>token (สี ฟอนต์ ระยะห่าง ความโค้งมน เงา) และ component ทุกตัวทุกสถานะ: ปุ่ม ช่องกรอก การ์ด badge alert meter sheet dialog toast</small><span class="go">เปิด Base →</span></a>
+        <a class="card" href="../../../../../../design-system/base/index.html?theme=kg" target="_blank" rel="noopener"><span class="ic">🎨</span><b>Base + ธีมกล่องเงิน</b><small>component ชุดเดียวกันที่ใช้ธีมของโปรเจกต์นี้ สีหลัก teal และสีตามประเภทกล่อง</small><span class="go">เปิดธีม →</span></a>
+        <a class="card" href="../inception/refined-mockups/interaction-spec.md"><span class="ic">📐</span><b>Interaction spec</b><small>BoxCard, MoneyInput, MoveSheet, ConfirmDialog: สถานะ, responsive, accessibility</small><span class="go">อ่าน →</span></a>
+        <a class="card" href="../inception/refined-mockups/accessibility-checklist.md"><span class="ic">♿</span><b>Accessibility checklist</b><small>WCAG 2.1 AA 19 ข้อ พร้อมสถานะ ออกแบบแล้ว / ต้องทดสอบ</small><span class="go">อ่าน →</span></a>
+      </div>
+    </section>
+
+    <section id="roles">
+      <h2>หาคำตอบตามตำแหน่ง</h2>
+      <div class="roles">
+        <div class="role"><h3>🧑‍💼 BA / ลูกค้า</h3><ul><li>ขอบเขต: <a href="#scope">ขอบเขต</a></li><li>ลองกดต้นแบบ: <a href="#prototypes">ต้นแบบ</a></li><li>การตัดสินใจทั้งหมด: <a href="../ideation/approval-handoff/decision-log.md">decision-log.md</a></li></ul></div>
+        <div class="role"><h3>🎨 UX/UI designer</h3><ul><li>หน้าจอและสถานะ: <a href="../ideation/rough-mockups/wireframes.md">wireframes.md</a></li><li>Flow: <a href="../ideation/rough-mockups/prototype/user-flow.html">User Flow</a></li><li>Accessibility: <span class="id">NFR2</span> · Mobile first: <span class="id">NFR1</span></li></ul></div>
+        <div class="role"><h3>💻 Developer</h3><ul><li>กฎยอดเงิน: <span class="id">FR3</span>, <span class="id">FR4</span>, <span class="id">NFR4</span> (เก็บเป็นสตางค์)</li><li>การเก็บข้อมูล: <span class="id">FR5</span></li><li>เบราว์เซอร์ที่รองรับ: <span class="id">NFR8</span></li></ul></div>
+        <div class="role"><h3>🧪 QA</h3><ul><li>เงื่อนไขทดสอบ: Given / When / Then ใน <a href="../inception/requirements-analysis/requirements.md">requirements.md</a></li><li>เกณฑ์ผ่าน: <a href="#goals">ตัววัด</a></li><li>กรณีขอบ: ยอดพอดี, ชื่อซ้ำ, ข้ามวัน, ไฟล์นำเข้าเสีย</li></ul></div>
+        <div class="role"><h3>⚙️ DevOps</h3><ul><li>ไม่มีระบบหลังบ้าน เป็นไฟล์เว็บล้วน</li><li>ไม่ส่งข้อมูลออกนอกเครื่อง: <span class="id">NFR7</span></li><li>ความเร็ว: <span class="id">NFR6</span></li></ul></div>
+      </div>
+    </section>
+
+    <section id="open">
+      <h2>คำถามเปิดและข้อสันนิษฐาน</h2>
+      <details open><summary>คำถามเปิด</summary><ul class="tight">
+        <li>นำเข้าไฟล์สำรองแทนที่ข้อมูลทั้งหมด ยังไม่มีการรวมข้อมูล</li>
+        <li>ตำแหน่งที่แสดงการเตือนเกินงบ (หน้าแรกอย่างเดียว หรือหลังบันทึกด้วย)</li></ul></details>
+      <details><summary>ข้อสันนิษฐาน</summary><ul class="tight">
+        <li>ผู้ใช้คนเดียวต่อเบราว์เซอร์ เปิดสองแท็บใช้ข้อมูลที่บันทึกล่าสุด</li>
+        <li>เวลาของรายการบันทึกอัตโนมัติ แก้ย้อนหลังไม่ได้</li>
+        <li>"เงินนอกแอป" ไม่ใช่กล่อง ไม่มียอด</li>
+        <li>ไฟล์สำรองมีหมายเลขเวอร์ชันของรูปแบบข้อมูล</li></ul></details>
+    </section>
+
+    <section id="docs">
+      <h2>เอกสารทั้งหมด</h2>
+      <table>
+        <tr><th>ขั้น</th><th>เอกสาร</th></tr>
+        <tr><td>Intent Capture</td><td><a href="../ideation/intent-capture/intent-statement.md">intent-statement.md</a> · <a href="../ideation/intent-capture/stakeholder-map.md">stakeholder-map.md</a></td></tr>
+        <tr><td>Rough Mockups</td><td><a href="../ideation/rough-mockups/wireframes.md">wireframes.md</a> · <a href="../ideation/rough-mockups/user-flow.md">user-flow.md</a> · <a href="../ideation/rough-mockups/prototype/index.html">ต้นแบบ</a></td></tr>
+        <tr><td>Approval &amp; Handoff</td><td><a href="../ideation/approval-handoff/initiative-brief.md">initiative-brief.md</a> · <a href="../ideation/approval-handoff/decision-log.md">decision-log.md</a></td></tr>
+        <tr><td>Requirements</td><td><a href="../inception/requirements-analysis/requirements.md">requirements.md</a> · <a href="../inception/requirements-analysis/traceability.json">traceability.json</a></td></tr>
+        <tr><td>Design UI</td><td><a href="../inception/refined-mockups/mockups.md">mockups.md</a> · <a href="../inception/refined-mockups/interaction-spec.md">interaction-spec.md</a> · <a href="../inception/refined-mockups/design-system-mapping.md">design-system-mapping.md</a> · <a href="../inception/refined-mockups/accessibility-checklist.md">accessibility-checklist.md</a> · <a href="../inception/refined-mockups/prototype/index.html">ต้นแบบ Hi-fi</a></td></tr>
+        <tr><td>User Stories</td><td><a href="stories.html">stories.html</a> · <a href="../inception/user-stories/stories.md">stories.md</a> · <a href="../inception/user-stories/personas.md">personas.md</a></td></tr>
+      </table>
+    </section>
+  </main>
+</div>
+
+<script>
+const STEPS = [
+  ["Intent Capture", "done"], ["Rough Mockups", "done"], ["Approval & Handoff", "done"], ["Requirements", "done"],
+  ["User Stories", "done"], ["Design UI", "now"], ["Functional Design", ""], ["Code Generation", ""], ["Build & Test", ""],
+];
+document.getElementById("steps").innerHTML = STEPS.map(([n, s], i) =>
+  `<div class="step ${s}"><b>${i + 1}. ${n}</b>${s === "done" ? "✓ อนุมัติแล้ว" : s === "now" ? "กำลังทำ" : "ยังไม่เริ่ม"}</div>`).join("");
+
+// Summary of requirements.md (the full text with Given/When/Then lives there)
+const R = [
+  ["FR1.1", "กล่อง", "สร้างกล่อง: ชื่อ 1 ถึง 40 ตัว ไม่ซ้ำ, 4 ประเภท, ยอดเริ่มต้น 0 ถึง 9,999,999.99"],
+  ["FR1.2", "กล่อง", "งบต่อวันสำหรับกล่องเงินใช้รายวัน (ไม่บังคับ)"],
+  ["FR1.3", "กล่อง", "แก้ชื่อและงบต่อวันได้ เปลี่ยนประเภทไม่ได้"],
+  ["FR1.4", "กล่อง", "ลบกล่องต้องยืนยัน รายการคู่ในกล่องอื่นยังอยู่"],
+  ["FR2.1", "หน้าแรก", "เงินที่มีทั้งหมด = ผลรวมกล่องที่ไม่ใช่หนี้"],
+  ["FR2.2", "หน้าแรก", "หนี้คงเหลือแยกจากเงินที่มี"],
+  ["FR2.3", "หน้าแรก", "รายการกล่องเรียงตามลำดับที่สร้าง ชื่อยาวตัดด้วย ..."],
+  ["FR2.4", "หน้าแรก", "ใช้ไปวันนี้ / งบ และเตือนเกินงบด้วยข้อความและไอคอน เริ่มนับใหม่ตอนเที่ยงคืน"],
+  ["FR2.5", "หน้าแรก", "หน้าว่างเมื่อยังไม่มีกล่อง"],
+  ["FR2.6", "หน้าแรก", "ปุ่มย้ายเงินแสดงเมื่อมี 2 กล่องขึ้นไป"],
+  ["FR3.1", "รายการ", "เพิ่มเงินและใช้เงิน จำนวนมากกว่า 0 ใช้เกินยอดไม่ได้"],
+  ["FR3.2", "รายการ", "จ่ายหนี้ต้องเลือกแหล่งเงิน (กล่อง หรือเงินนอกแอป)"],
+  ["FR3.3", "รายการ", "หนี้เพิ่ม ไม่กระทบกล่องอื่น"],
+  ["FR3.4", "รายการ", "บันทึกช่วยจำไม่เกิน 60 ตัว"],
+  ["FR3.5", "รายการ", "บันทึกเวลาอัตโนมัติ เรียงล่าสุดก่อน"],
+  ["FR3.6", "รายการ", "แก้จำนวนและบันทึกช่วยจำได้ ห้ามทำให้ยอดติดลบ"],
+  ["FR3.7", "รายการ", "ลบรายการต้องยืนยัน รายการคู่ลบพร้อมกัน"],
+  ["FR3.8", "รายการ", "กดบันทึกซ้ำได้รายการเดียว"],
+  ["FR4.1", "ย้ายเงิน", "กดค้างประมาณ 0.5 วินาทีแล้วลากไปวางบนกล่องอื่น"],
+  ["FR4.2", "ย้ายเงิน", "ปุ่มย้ายเงินแทนการลาก"],
+  ["FR4.3", "ย้ายเงิน", "ต้นทางไม่ใช่หนี้ ยอดพอ ปลายทางหนี้ = จ่ายหนี้"],
+  ["FR4.4", "ย้ายเงิน", "สร้างรายการคู่ สำเร็จทั้งคู่หรือไม่บันทึกเลย"],
+  ["FR4.5", "ย้ายเงิน", "ย้ายระหว่างกล่องปกติไม่เปลี่ยนเงินที่มีทั้งหมด"],
+  ["FR5.1", "ข้อมูล", "เก็บในเบราว์เซอร์ อยู่หลังรีเฟรช"],
+  ["FR5.2", "ข้อมูล", "สำรองข้อมูลเป็นไฟล์"],
+  ["FR5.3", "ข้อมูล", "นำเข้าไฟล์ ยืนยันก่อนแทนที่ ไฟล์เสียไม่ทำลายข้อมูลเดิม"],
+  ["FR5.4", "ข้อมูล", "แจ้งเตือนเมื่อเก็บข้อมูลไม่ได้"],
+  ["NFR1", "คุณภาพ", "Mobile first 360 ถึง 480px ไม่ต้องซูม"],
+  ["NFR2", "คุณภาพ", "WCAG 2.1 AA พื้นฐาน, Lighthouse Accessibility อย่างน้อย 90"],
+  ["NFR3", "คุณภาพ", "เริ่มใช้ได้ภายใน 2 นาที"],
+  ["NFR4", "คุณภาพ", "ยอดเงินถูกต้องเสมอ เก็บเป็นสตางค์ ทดสอบอัตโนมัติ"],
+  ["NFR5", "คุณภาพ", "บาท ทศนิยม 2 ตำแหน่ง คั่นหลักพัน"],
+  ["NFR6", "คุณภาพ", "หน้าแรกพร้อมใช้ภายใน 2 วินาที (50 กล่อง, 5,000 รายการ)"],
+  ["NFR7", "คุณภาพ", "ไม่ส่งข้อมูลออกนอกเครื่อง"],
+  ["NFR8", "คุณภาพ", "Chrome, Safari มือถือ และ Chrome, Safari, Edge คอมพิวเตอร์ รุ่นล่าสุด"],
+  ["NFR9", "คุณภาพ", "ภาษาไทย นับวันตามเวลาเครื่อง"],
+  ["NFR10", "คุณภาพ", "รหัสหน้าจอและ requirement คงที่สำหรับส่งต่องาน"],
+];
+const groups = ["ทั้งหมด", ...new Set(R.map(r => r[1]))];
+let g = "ทั้งหมด";
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function draw() {
+  const q = document.getElementById("q").value.trim();
+  document.getElementById("rt").innerHTML = R.filter(r => (g === "ทั้งหมด" || r[1] === g) && (!q || r.join(" ").includes(q)))
+    .map(r => `<tr id="${r[0]}"><td class="id">${r[0]}</td><td><span class="pill">${r[1]}</span></td><td>${esc(r[2])}</td></tr>`).join("")
+    || `<tr><td colspan="3">ไม่พบ requirement ที่ตรงกับคำค้น</td></tr>`;
+  document.querySelectorAll("#flt button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g));
+}
+document.getElementById("flt").innerHTML = groups.map(x => `<button type="button" data-g="${x}">${x}</button>`).join("");
+document.querySelectorAll("#flt button").forEach(b => b.onclick = () => { g = b.dataset.g; draw(); });
+document.getElementById("q").oninput = draw;
+draw();
+</script>
+</body>
+</html>

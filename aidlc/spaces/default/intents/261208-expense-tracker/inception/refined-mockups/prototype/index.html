@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ต้นแบบ Hi-fi: กล่องเงิน</title>
+<!-- Base design system + project theme (shared folder at the LearnKiro root) -->
+<link rel="stylesheet" href="../../../../../../../../design-system/base/tokens.css">
+<link rel="stylesheet" href="../../../../../../../../design-system/base/components.css">
+<link rel="stylesheet" href="../../../../../../../../design-system/themes/kluengngoen.css">
+<style>
+  /* Screen-level layout only; every visual comes from the design system */
+  body { margin: 0; background: var(--ds-gray-200); }
+  .proto-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; background: #1f2328; color: #fff; font-size: 13px; }
+  .proto-bar button { font: inherit; font-size: 13px; min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #666; background: #333; color: #fff; cursor: pointer; }
+  .proto-bar button[aria-pressed="true"] { background: #fff; color: #111; }
+  .proto-bar .sp { flex: 1; }
+  .screen-id { font-size: 11px; color: var(--ds-text-muted); padding: 4px var(--ds-space-4) 0; }
+  main.pad { padding: var(--ds-space-4); display: grid; gap: var(--ds-space-3); padding-bottom: var(--ds-space-6); }
+  .sum { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ds-space-3); }
+  .sum .lbl { font-size: var(--ds-text-sm); }
+  .sum .val { font-size: var(--ds-text-xl); font-weight: var(--ds-weight-bold); }
+  .sec-h { display: flex; align-items: baseline; justify-content: space-between; margin: var(--ds-space-2) 0 0; }
+  .sec-h h2 { font-size: var(--ds-text-md); margin: 0; }
+  .boxes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ds-space-2); }
+  .box { --ds-card-accent: var(--kg-other); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .box.t-daily { --ds-card-accent: var(--kg-daily); } .box.t-saving { --ds-card-accent: var(--kg-saving); } .box.t-debt { --ds-card-accent: var(--kg-debt); }
+  .box .top { display: flex; align-items: center; gap: var(--ds-space-2); }
+  .box .name { flex: 1; min-width: 0; font-weight: var(--ds-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .box .amt { font-weight: var(--ds-weight-bold); }
+  .box .bud { margin-top: var(--ds-space-2); display: grid; gap: 4px; font-size: var(--ds-text-sm); }
+  .box .bud .r { display: flex; justify-content: space-between; gap: var(--ds-space-2); }
+  .t-badge { --ds-badge-bg: var(--kg-other); --ds-badge-fg: #fff; }
+  .t-badge.t-daily { --ds-badge-bg: var(--kg-daily); } .t-badge.t-saving { --ds-badge-bg: var(--kg-saving); } .t-badge.t-debt { --ds-badge-bg: var(--kg-debt); }
+  .ghost { position: fixed; z-index: 50; pointer-events: none; width: min(420px, calc(100vw - 48px)); }
+  .neg { color: var(--ds-danger); } .pos { color: var(--ds-success); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ds-space-2); }
+  .file-in { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .info-list { margin: 0; padding-left: 18px; font-size: var(--ds-text-sm); color: var(--ds-text-muted); }
+</style>
+</head>
+<body class="ds-root">
+<div class="proto-bar" role="region" aria-label="เครื่องมือทดสอบต้นแบบ (ไม่ใช่ส่วนของแอป)">
+  <strong>ต้นแบบ Hi-fi</strong>
+  <button type="button" id="p-sample">ข้อมูลตัวอย่าง</button>
+  <button type="button" id="p-empty">ล้างข้อมูล</button>
+  <span class="sp"></span>
+  <span>มุมมอง</span>
+  <button type="button" data-fid="low" aria-pressed="false">Low-fi</button>
+  <button type="button" data-fid="hi" aria-pressed="true">Hi-fi</button>
+</div>
+<div class="ds-container" id="app"></div>
+
+<script>
+/* ---------- Data: money in satang (integer), NFR4 ---------- */
+const KEY = "kluengngoen-proto-v2", MAX = 999999999; // 9,999,999.99 baht
+const TYPES = { daily: "เงินใช้รายวัน", saving: "เงินเก็บ", debt: "หนี้สิน", other: "อื่น ๆ" };
+const app = document.getElementById("app");
+let state, screen = { name: "home" }, storageOk = true;
+
+const now = () => new Date().toISOString();
+const daysAgo = (d, h = 12) => { const t = new Date(); t.setDate(t.getDate() - d); t.setHours(h, 10, 0, 0); return t.toISOString(); };
+function sample() {
+  return { v: 1, nextId: 20, boxes: [
+      { id: 1, name: "ใช้จ่ายรายวัน", type: "daily", init: 350000, budget: 30000 },
+      { id: 2, name: "เงินเก็บฉุกเฉิน", type: "saving", init: 1800000, budget: null },
+      { id: 3, name: "ผ่อนบัตรเครดิต", type: "debt", init: 1200000, budget: null },
+    ], tx: [
+      { id: 10, boxId: 2, kind: "add", amount: 200000, note: "ฝากเพิ่ม", at: daysAgo(1) },
+      { id: 11, boxId: 1, kind: "spend", amount: 12000, note: "ข้าวกลางวัน", at: daysAgo(0, 12) },
+      { id: 12, boxId: 1, kind: "spend", amount: 5000, note: "กาแฟ", at: daysAgo(0, 9) },
+    ] };
+}
+function load() {
+  try { const raw = localStorage.getItem(KEY); localStorage.setItem(KEY + "-probe", "1"); localStorage.removeItem(KEY + "-probe"); return raw ? JSON.parse(raw) : sample(); }
+  catch { storageOk = false; return sample(); }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); storageOk = true; } catch { storageOk = false; } }
+state = load();
+
+const EFFECT = { add: 1, spend: -1, in: 1, out: -1, pay: -1, debtAdd: 1 };
+function balances(s = state) {
+  const b = {}; s.boxes.forEach(x => b[x.id] = x.init);
+  s.tx.forEach(t => { if (t.boxId in b) b[t.boxId] += EFFECT[t.kind] * t.amount; });
+  return b;
+}
+function problem(s) { // returns a message when a state breaks a money rule, else ""
+  const b = balances(s);
+  for (const x of s.boxes) {
+    if (b[x.id] < 0) return x.type === "debt" ? `จ่ายเกินยอดหนี้คงเหลือของ ${x.name}` : `ยอดกล่อง ${x.name} จะติดลบ`;
+    if (b[x.id] > MAX) return `ยอดกล่อง ${x.name} เกิน 9,999,999.99 บาท`;
+  }
+  return "";
+}
+const isToday = iso => new Date(iso).toDateString() === new Date().toDateString();
+const spentToday = id => state.tx.filter(t => t.boxId === id && t.kind === "spend" && isToday(t.at)).reduce((a, t) => a + t.amount, 0);
+const fmt = v => (v / 100).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const baht = v => fmt(v) + " บาท";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const box = id => state.boxes.find(b => b.id === id);
+function parseMoney(v, { zero = false } = {}) { // returns satang, or an error string
+  const s = String(v).replace(/,/g, "").trim();
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return s === "" ? "ใส่จำนวนเงิน" : "ใส่ตัวเลข ทศนิยมไม่เกิน 2 ตำแหน่ง";
+  const n = Math.round(parseFloat(s) * 100);
+  if (!zero && n <= 0) return "ใส่จำนวนเงินมากกว่า 0";
+  if (n > MAX) return "ไม่เกิน 9,999,999.99 บาท";
+  return n;
+}
+function clone() { return JSON.parse(JSON.stringify(state)); }
+function commit(next, msg, kind = "") { state = next; save(); toast(msg, kind); }
+function when(iso) { const d = new Date(iso); const t = d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }); return isToday(iso) ? "วันนี้ " + t : d.toLocaleDateString("th-TH", { day: "numeric", month: "short" }) + " " + t; }
+
+/* ---------- Feedback ---------- */
+function toast(msg, kind = "") {
+  if (!msg) return; const t = document.createElement("div");
+  t.className = "ds-toast " + (kind ? "ds-toast--" + kind : ""); t.setAttribute("role", "status"); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+}
+let lastFocus = null;
+function openOverlay(html, { center = false, onOpen } = {}) {
+  closeOverlay(true); lastFocus = document.activeElement;
+  const o = document.createElement("div"); o.className = "ds-overlay" + (center ? " ds-overlay--center" : ""); o.id = "ov"; o.innerHTML = html;
+  o.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeOverlay();
+    if (e.key === "Tab") { const f = [...o.querySelectorAll("button,input,select,a[href]")].filter(x => !x.disabled); if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } }
+  });
+  o.addEventListener("click", e => { if (e.target === o && !center) closeOverlay(); });
+  document.body.appendChild(o); onOpen && onOpen(o);
+  const first = o.querySelector("[data-autofocus]") || o.querySelector("button,input,select"); first && first.focus();
+  return o;
+}
+function closeOverlay(silent) { const o = document.getElementById("ov"); if (o) o.remove(); if (!silent && lastFocus && lastFocus.isConnected) lastFocus.focus(); }
+function confirmDialog({ title, body, ok, danger = true }) {
+  return new Promise(res => {
+    const o = openOverlay(`<div class="ds-dialog" role="alertdialog" aria-modal="true" aria-labelledby="dt" aria-describedby="dd">
+      <h2 id="dt">${title}</h2><p id="dd" class="ds-muted" style="margin:0">${body}</p>
+      <div class="ds-actions"><button class="ds-btn" type="button" data-r="0" data-autofocus>ยกเลิก</button><button class="ds-btn ${danger ? "ds-btn--danger" : "ds-btn--primary"}" type="button" data-r="1">${ok}</button></div></div>`, { center: true });
+    o.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { closeOverlay(); res(b.dataset.r === "1"); });
+  });
+}
+function go(next) { closeOverlay(true); screen = next; render(); window.scrollTo(0, 0); }
+const storageBanner = () => storageOk ? "" : `<div class="ds-alert ds-alert--warning" role="alert"><span class="ds-alert__icon" aria-hidden="true">⚠</span>ข้อมูลจะไม่ถูกบันทึกในเครื่องนี้ เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูล</div>`;
+const field = (id, label, input, err, hint = "") => `<div class="ds-field"><label class="ds-label" for="${id}">${label}</label>${input}${hint ? `<div class="ds-hint" id="${id}-h">${hint}</div>` : ""}${err ? `<div class="ds-error" id="${id}-e">${esc(err)}</div>` : ""}</div>`;
+const inv = err => err ? 'aria-invalid="true"' : "";
+
+/* ---------- Render ---------- */
+function render() {
+  ({ home: renderHome, box: renderBoxForm, detail: renderDetail, record: renderRecord, edit: renderEdit, data: renderData })[screen.name]();
+}
+
+/* S1 Home */
+function renderHome() {
+  const b = balances();
+  const have = state.boxes.filter(x => x.type !== "debt").reduce((a, x) => a + b[x.id], 0);
+  const debt = state.boxes.filter(x => x.type === "debt").reduce((a, x) => a + b[x.id], 0);
+  app.innerHTML = `
+    <header class="ds-appbar"><h1 class="ds-appbar__title">กล่องเงินของฉัน</h1><button class="ds-btn ds-btn--ghost ds-btn--sm" type="button" id="toData">ข้อมูล</button></header>
+    <div class="screen-id">S1 หน้าแรก</div>
+    <main class="pad">
+      ${storageBanner()}
+      <section class="ds-card ds-card--hero sum" aria-label="ยอดรวม">
+        <div><div class="lbl ds-muted">เงินที่มีทั้งหมด</div><div class="val ds-num">${fmt(have)}</div></div>
+        <div><div class="lbl ds-muted">หนี้คงเหลือ</div><div class="val ds-num">${fmt(debt)}</div></div>
+      </section>
+      ${state.boxes.length === 0 ? `
+        <div class="ds-empty"><div class="ds-empty__icon" aria-hidden="true">📦</div><h2>ยังไม่มีกล่องเงิน</h2><p>สร้างกล่องแรก เช่น เงินใช้รายวัน เงินเก็บ หรือหนี้สิน</p>
+          <button class="ds-btn ds-btn--primary" type="button" data-new>+ สร้างกล่องแรก</button></div>` : `
+        <div class="sec-h"><h2>กล่องทั้งหมด (${state.boxes.length})</h2></div>
+        <p class="ds-hint" style="margin:0">แตะเพื่อดูรายละเอียด · ${state.boxes.length > 1 ? "กดค้างแล้วลากไปวางบนอีกกล่องเพื่อย้ายเงิน" : "สร้างกล่องที่สองเพื่อย้ายเงินได้"}</p>
+        <ul class="boxes">${state.boxes.map(x => boxCard(x, b[x.id])).join("")}</ul>
+        <button class="ds-btn ds-btn--dashed ds-btn--block" type="button" data-new>+ สร้างกล่องใหม่</button>`}
+    </main>
+    ${state.boxes.length ? `<div class="ds-bottom-bar"><button class="ds-btn ds-btn--primary" type="button" id="rec">+ บันทึกรายการ</button>${state.boxes.length > 1 ? `<button class="ds-btn" type="button" id="mv">ย้ายเงิน</button>` : ""}</div>` : ""}`;
+  app.querySelectorAll("[data-new]").forEach(x => x.onclick = () => go({ name: "box" }));
+  app.querySelector("#toData").onclick = () => go({ name: "data" });
+  const rec = app.querySelector("#rec"); if (rec) rec.onclick = () => go({ name: "record" });
+  const mv = app.querySelector("#mv"); if (mv) mv.onclick = () => openMove();
+  app.querySelectorAll(".box").forEach(el => { el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go({ name: "detail", id: +el.dataset.id }); } }; enableDrag(el); });
+}
+function budgetLine(x) {
+  if (x.type !== "daily" || !x.budget) return "";
+  const s = spentToday(x.id), pct = Math.min(100, Math.round(s / x.budget * 100)), over = s - x.budget;
+  return `<div class="bud"><div class="r"><span>ใช้ไปวันนี้ <span class="ds-num">${fmt(s)}</span> / งบ <span class="ds-num">${fmt(x.budget)}</span></span>
+    ${over > 0 ? `<span class="ds-badge ds-badge--danger">⚠ เกินงบ ${fmt(over)}</span>` : over === 0 ? `<span class="ds-badge ds-badge--warning">ครบงบแล้ว</span>` : ""}</div>
+    <div class="ds-meter ${over > 0 ? "is-over" : over === 0 ? "is-full" : ""}" role="img" aria-label="ใช้ไป ${pct} เปอร์เซ็นต์ของงบวันนี้"><span style="--ds-meter:${pct}%"></span></div></div>`;
+}
+function boxCard(x, bal) {
+  const label = `${x.name}, ${TYPES[x.type]}, ${x.type === "debt" ? "หนี้คงเหลือ" : "ยอด"} ${baht(bal)}`;
+  return `<li><div class="ds-card ds-card--interactive ds-card--accent box t-${x.type}" tabindex="0" role="button" data-id="${x.id}" aria-label="${esc(label)}">
+    <div class="top"><span class="ds-badge t-badge t-${x.type}">${TYPES[x.type]}</span><span class="name">${esc(x.name)}</span><span class="amt ds-num">${fmt(bal)}</span></div>${budgetLine(x)}</div></li>`;
+}
+
+/* Long-press (0.5 s) then drag onto another box (FR4.1). A normal swipe still scrolls. */
+function enableDrag(el) {
+  let timer = null, start = null, dragging = false, ghost = null, target = null;
+  const stopScroll = e => { if (dragging) e.preventDefault(); };
+  const reset = () => { clearTimeout(timer); timer = null; start = null; dragging = false; target = null; el.classList.remove("is-dragging", "is-lifted");
+    document.querySelectorAll(".is-drop-target").forEach(d => d.classList.remove("is-drop-target")); if (ghost) ghost.remove(); ghost = null;
+    document.removeEventListener("touchmove", stopScroll); };
+  el.addEventListener("contextmenu", e => e.preventDefault());
+  el.addEventListener("pointerdown", e => {
+    if (e.button && e.button !== 0) return;
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    if (state.boxes.length < 2) return;
+    timer = setTimeout(() => {
+      timer = null; dragging = true; el.classList.add("is-lifted"); navigator.vibrate && navigator.vibrate(15);
+      document.addEventListener("touchmove", stopScroll, { passive: false });
+      try { el.setPointerCapture(start.id); } catch {}
+      setTimeout(() => { if (!dragging) return; el.classList.remove("is-lifted"); el.classList.add("is-dragging");
+        ghost = el.cloneNode(true); ghost.classList.remove("is-dragging"); ghost.classList.add("ghost", "is-lifted"); document.body.appendChild(ghost); place(start.x, start.y); }, 120);
+    }, 500);
+  });
+  function place(x, y) { if (ghost) { ghost.style.left = (x - ghost.offsetWidth / 2) + "px"; ghost.style.top = (y - 36) + "px"; } }
+  el.addEventListener("pointermove", e => {
+    if (!start) return;
+    if (timer && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) { clearTimeout(timer); timer = null; start = null; return; } // it is a scroll
+    if (!dragging) return;
+    place(e.clientX, e.clientY);
+    if (ghost) ghost.style.display = "none";
+    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest(".box");
+    if (ghost) ghost.style.display = "";
+    document.querySelectorAll(".is-drop-target").forEach(d => d.classList.remove("is-drop-target"));
+    target = over && over !== el ? over : null; if (target) target.classList.add("is-drop-target");
+  });
+  el.addEventListener("pointerup", () => {
+    const from = +el.dataset.id;
+    if (dragging) { const to = target ? +target.dataset.id : null; reset(); if (to) openMove(from, to); }
+    else if (start) { reset(); go({ name: "detail", id: from }); }
+    else reset();
+  });
+  el.addEventListener("pointercancel", reset);
+}
+
+/* S2 Create / edit box */
+function renderBoxForm(err = {}, v = null) {
+  const editing = screen.id ? box(screen.id) : null;
+  v = v || (editing ? { name: editing.name, type: editing.type, init: "", budget: editing.budget ? (editing.budget / 100).toString() : "" } : { name: "", type: "daily", init: "0", budget: "" });
+  app.innerHTML = `
+    <header class="ds-appbar"><button class="ds-btn ds-btn--icon ds-btn--ghost" type="button" data-back aria-label="ย้อนกลับ">‹</button><h1 class="ds-appbar__title">${editing ? "แก้ไขกล่อง" : "สร้างกล่องใหม่"}</h1></header>
+    <div class="screen-id">S2 ${editing ? "แก้ไขกล่อง" : "สร้างกล่อง"}</div>
+    <main class="pad"><form id="f" novalidate class="ds-card">
+      ${field("name", "ชื่อกล่อง", `<input class="ds-input" id="name" maxlength="40" value="${esc(v.name)}" ${inv(err.name)} aria-describedby="name-e" autocomplete="off">`, err.name)}
+      ${editing ? field("type", "ประเภทกล่อง", `<input class="ds-input" id="type" value="${TYPES[editing.type]}" readonly aria-describedby="type-h">`, "", "เปลี่ยนประเภทหลังสร้างไม่ได้")
+        : field("type", "ประเภทกล่อง", `<select class="ds-select" id="type">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${v.type === k ? "selected" : ""}>${t}</option>`).join("")}</select>`, "")}
+      ${editing ? "" : field("init", (v.type === "debt" ? "ยอดหนี้คงค้าง" : "ยอดเริ่มต้น") + " (บาท)", `<input class="ds-input ds-input--money" id="init" inputmode="decimal" value="${esc(v.init)}" ${inv(err.init)} aria-describedby="init-e">`, err.init)}
+      ${v.type === "daily" ? field("budget", `งบต่อวัน (บาท) <span class="ds-optional">(ไม่บังคับ)</span>`, `<input class="ds-input ds-input--money" id="budget" inputmode="decimal" value="${esc(v.budget)}" ${inv(err.budget)} aria-describedby="budget-h budget-e">`, err.budget, "เว้นว่างถ้าไม่ต้องการงบ") : ""}
+      <div class="ds-actions"><button type="button" class="ds-btn" data-back>ยกเลิก</button><button class="ds-btn ds-btn--primary">${editing ? "บันทึก" : "สร้างกล่อง"}</button></div>
+    </form></main>`;
+  const back = () => editing ? go({ name: "detail", id: editing.id }) : go({ name: "home" });
+  app.querySelectorAll("[data-back]").forEach(x => x.onclick = back);
+  const read = () => ({ name: app.querySelector("#name").value, type: editing ? editing.type : app.querySelector("#type").value, init: editing ? "" : app.querySelector("#init").value, budget: app.querySelector("#budget")?.value ?? "" });
+  const typeSel = app.querySelector("select#type"); if (typeSel) typeSel.onchange = () => renderBoxForm({}, read());
+  app.querySelector("#f").onsubmit = e => {
+    e.preventDefault(); const r = read(), er = {};
+    const name = r.name.trim(), key = name.toLowerCase();
+    if (!name) er.name = "กรุณาใส่ชื่อกล่อง";
+    else if (state.boxes.some(b => b.name.trim().toLowerCase() === key && b.id !== editing?.id)) er.name = "มีกล่องชื่อนี้แล้ว ลองใช้ชื่ออื่น";
+    let init = 0; if (!editing) { init = parseMoney(r.init, { zero: true }); if (typeof init === "string") er.init = init === "ใส่จำนวนเงิน" ? "ใส่ยอดเริ่มต้น (0 ได้)" : init; }
+    let budget = null; if (r.type === "daily" && r.budget.trim()) { budget = parseMoney(r.budget); if (typeof budget === "string") er.budget = "งบต้องมากกว่า 0 หรือเว้นว่าง"; }
+    if (Object.keys(er).length) { renderBoxForm(er, r); app.querySelector('[aria-invalid="true"]')?.focus(); return; }
+    const s = clone();
+    if (editing) { const t = s.boxes.find(b => b.id === editing.id); t.name = name; t.budget = budget; commit(s, "บันทึกแล้ว"); go({ name: "detail", id: editing.id }); }
+    else { s.boxes.push({ id: s.nextId++, name, type: r.type, init, budget }); commit(s, `สร้างกล่อง ${name} แล้ว`); go({ name: "home" }); }
+  };
+  if (!err.name && !err.init && !err.budget) app.querySelector("#name").focus();
+}
+
+/* S3 Box detail */
+const KIND = { add: "เพิ่มเงิน", spend: "ใช้เงิน", in: "ย้ายเข้า", out: "ย้ายออก", pay: "จ่ายหนี้", debtAdd: "หนี้เพิ่ม" };
+function renderDetail() {
+  const x = box(screen.id); if (!x) return go({ name: "home" });
+  const bal = balances()[x.id], list = state.tx.filter(t => t.boxId === x.id).sort((a, c) => c.at.localeCompare(a.at) || c.id - a.id);
+  app.innerHTML = `
+    <header class="ds-appbar"><button class="ds-btn ds-btn--icon ds-btn--ghost" type="button" data-back aria-label="ย้อนกลับ">‹</button><h1 class="ds-appbar__title">${esc(x.name)}</h1>
+      <button class="ds-btn ds-btn--ghost ds-btn--sm" type="button" id="edit">แก้ไข</button></header>
+    <div class="screen-id">S3 รายละเอียดกล่อง</div>
+    <main class="pad">
+      <section class="ds-card ds-card--hero"><span class="ds-badge" style="background:rgba(255,255,255,.2);color:#fff">${TYPES[x.type]}</span>
+        <div class="ds-muted" style="margin-top:8px;font-size:var(--ds-text-sm)">${x.type === "debt" ? "หนี้คงเหลือ" : "ยอดคงเหลือ"}</div><div class="ds-num" style="font-size:var(--ds-text-2xl);font-weight:700">${fmt(bal)}</div></section>
+      ${x.type === "daily" && x.budget ? `<div class="ds-card box t-daily ds-card--accent">${budgetLine(x)}</div>` : ""}
+      <div class="sec-h"><h2>รายการล่าสุด</h2><span class="ds-hint">แตะรายการเพื่อแก้ไขหรือลบ</span></div>
+      ${list.length ? `<ul class="ds-list">${list.map(t => `<li><button class="ds-list-item" type="button" data-tx="${t.id}">
+          <span class="ds-list-item__main">${KIND[t.kind]}${t.note ? " · " + esc(t.note) : ""}<div class="ds-list-item__meta">${when(t.at)}</div></span>
+          <strong class="ds-num ${EFFECT[t.kind] > 0 ? "pos" : "neg"}">${EFFECT[t.kind] > 0 ? "+" : "-"}${fmt(t.amount)}</strong></button></li>`).join("")}</ul>`
+        : `<div class="ds-empty"><p style="margin:0">ยังไม่มีรายการในกล่องนี้</p></div>`}
+      <button class="ds-btn ds-btn--ghost" type="button" id="del" style="color:var(--ds-danger)">ลบกล่อง</button>
+    </main>
+    <div class="ds-bottom-bar"><button class="ds-btn ds-btn--primary" type="button" id="rec">+ บันทึกรายการ</button>${state.boxes.length > 1 && x.type !== "debt" ? `<button class="ds-btn" type="button" id="mv">ย้ายเงิน</button>` : ""}</div>`;
+  app.querySelector("[data-back]").onclick = () => go({ name: "home" });
+  app.querySelector("#edit").onclick = () => go({ name: "box", id: x.id });
+  app.querySelector("#rec").onclick = () => go({ name: "record", id: x.id });
+  const mv = app.querySelector("#mv"); if (mv) mv.onclick = () => openMove(x.id);
+  app.querySelectorAll("[data-tx]").forEach(b => b.onclick = () => go({ name: "edit", tx: +b.dataset.tx, back: x.id }));
+  app.querySelector("#del").onclick = async () => {
+    const n = state.tx.filter(t => t.boxId === x.id).length;
+    if (!await confirmDialog({ title: `ลบกล่อง "${esc(x.name)}"?`, body: `ยอด ${baht(bal)} และ ${n} รายการจะหายไป รายการย้ายเงินในกล่องอื่นยังอยู่`, ok: "ลบกล่อง" })) return;
+    const s = clone(); s.boxes = s.boxes.filter(b => b.id !== x.id); s.tx = s.tx.filter(t => t.boxId !== x.id);
+    s.tx.forEach(t => { if (t.pairBox === x.id) { t.peer = `กล่องที่ลบแล้ว (${x.name})`; t.pair = null; t.pairBox = null; } });
+    commit(s, `ลบกล่อง ${x.name} แล้ว`); go({ name: "home" });
+  };
+}
+
+/* S4 Record a transaction (from home: choose box; from a box: box fixed) */
+function renderRecord(err = {}, v = null) {
+  const fixed = screen.id ? box(screen.id) : null;
+  v = v || { boxId: fixed ? fixed.id : state.boxes[0].id, kind: null, amount: "", note: "", source: "" };
+  const cur = box(+v.boxId), debt = cur.type === "debt";
+  const kinds = debt ? [["pay", "จ่ายหนี้"], ["debtAdd", "หนี้เพิ่ม"]] : [["spend", "ใช้เงิน"], ["add", "เพิ่มเงิน"]];
+  if (!kinds.some(k => k[0] === v.kind)) v.kind = kinds[0][0];
+  const bal = balances(), sources = state.boxes.filter(b => b.type !== "debt");
+  app.innerHTML = `
+    <header class="ds-appbar"><button class="ds-btn ds-btn--icon ds-btn--ghost" type="button" data-back aria-label="ย้อนกลับ">‹</button><h1 class="ds-appbar__title">บันทึกรายการ</h1></header>
+    <div class="screen-id">S4 บันทึกรายการ</div>
+    <main class="pad"><form id="f" novalidate class="ds-card">
+      ${fixed ? field("box", "กล่อง", `<input class="ds-input" id="box" value="${esc(fixed.name)}" readonly>`, "")
+        : field("box", "กล่อง", `<select class="ds-select" id="box">${state.boxes.map(b => `<option value="${b.id}" ${+v.boxId === b.id ? "selected" : ""}>${esc(b.name)} (${fmt(bal[b.id])})</option>`).join("")}</select>`, "")}
+      <div class="ds-field"><span class="ds-label" id="kl">ประเภทรายการ</span><div class="ds-seg" role="group" aria-labelledby="kl">
+        ${kinds.map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="${v.kind === k}">${t}</button>`).join("")}</div></div>
+      ${v.kind === "pay" ? field("source", "จ่ายจาก", `<select class="ds-select" id="source" ${inv(err.source)} aria-describedby="source-h source-e"><option value="">เลือกแหล่งเงิน</option>
+          ${sources.map(b => `<option value="${b.id}" ${String(v.source) === String(b.id) ? "selected" : ""}>${esc(b.name)} (${fmt(bal[b.id])})</option>`).join("")}<option value="outside" ${v.source === "outside" ? "selected" : ""}>เงินนอกแอป</option></select>`,
+          err.source, "เงินนอกแอป: ลดเฉพาะยอดหนี้ ไม่หักกล่องใด") : ""}
+      ${field("amt", "จำนวนเงิน (บาท)", `<input class="ds-input ds-input--money" id="amt" inputmode="decimal" value="${esc(v.amount)}" ${inv(err.amount)} aria-describedby="amt-e">`, err.amount)}
+      ${field("note", `บันทึกช่วยจำ <span class="ds-optional">(ไม่บังคับ)</span>`, `<input class="ds-input" id="note" maxlength="60" value="${esc(v.note)}">`, "")}
+      <div class="ds-actions"><button type="button" class="ds-btn" data-back>ยกเลิก</button><button class="ds-btn ds-btn--primary" id="save">บันทึก</button></div>
+    </form></main>`;
+  const back = () => fixed ? go({ name: "detail", id: fixed.id }) : go({ name: "home" });
+  app.querySelectorAll("[data-back]").forEach(x => x.onclick = back);
+  const read = () => ({ boxId: fixed ? fixed.id : +app.querySelector("#box").value, kind: app.querySelector("[data-kind][aria-pressed=true]").dataset.kind,
+    amount: app.querySelector("#amt").value, note: app.querySelector("#note").value, source: app.querySelector("#source")?.value ?? "" });
+  app.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => renderRecord({}, { ...read(), kind: b.dataset.kind }));
+  const bs = app.querySelector("select#box"); if (bs) bs.onchange = () => renderRecord({}, { ...read(), kind: null });
+  let busy = false;
+  app.querySelector("#f").onsubmit = e => {
+    e.preventDefault(); if (busy) return; // FR3.8: one record per submit
+    const r = read(), er = {}, amt = parseMoney(r.amount);
+    if (typeof amt === "string") er.amount = amt;
+    if (r.kind === "pay" && !r.source) er.source = "กรุณาเลือกแหล่งเงิน";
+    if (Object.keys(er).length) { renderRecord(er, r); app.querySelector('[aria-invalid="true"]')?.focus(); return; }
+    const s = clone(), at = now(), b = s.boxes.find(x => x.id === r.boxId), note = r.note.trim();
+    if (r.kind === "pay" && r.source !== "outside") {
+      const src = s.boxes.find(x => x.id === +r.source), id1 = s.nextId++, id2 = s.nextId++;
+      s.tx.push({ id: id1, boxId: b.id, kind: "pay", amount: amt, note: note || "จาก " + src.name, at, pair: id2, pairBox: src.id });
+      s.tx.push({ id: id2, boxId: src.id, kind: "out", amount: amt, note: "จ่ายหนี้ " + b.name, at, pair: id1, pairBox: b.id });
+    } else s.tx.push({ id: s.nextId++, boxId: b.id, kind: r.kind, amount: amt, note: note || (r.kind === "pay" ? "เงินนอกแอป" : ""), at });
+    const p = problem(s);
+    if (p) { const msg = r.kind === "spend" ? `ยอดในกล่องไม่พอ (มี ${baht(balances()[b.id])})` : r.kind === "pay" && p.startsWith("จ่ายเกิน") ? `จ่ายเกินยอดหนี้คงเหลือ (${baht(balances()[b.id])})` : p;
+      renderRecord({ amount: msg }, r); app.querySelector("#amt").focus(); return; }
+    busy = true; app.querySelector("#save").setAttribute("aria-busy", "true");
+    commit(s, "บันทึกแล้ว");
+    // Q6: warn right after the entry that takes today's spending over budget
+    if (r.kind === "spend" && b.budget) { const over = spentToday(b.id) - b.budget; if (over > 0) setTimeout(() => toast(`⚠ เกินงบวันนี้ ${fmt(over)} บาท`, "warning"), 400); }
+    go({ name: "detail", id: b.id });
+  };
+  if (!Object.keys(err).length) app.querySelector("#amt").focus();
+}
+
+/* S4 Edit / delete a transaction (FR3.6, FR3.7) */
+function renderEdit(err = {}, v = null) {
+  const t = state.tx.find(x => x.id === screen.tx); if (!t) return go({ name: "detail", id: screen.back });
+  const peer = t.pair ? state.tx.find(x => x.id === t.pair) : null;
+  v = v || { amount: (t.amount / 100).toString(), note: t.note };
+  app.innerHTML = `
+    <header class="ds-appbar"><button class="ds-btn ds-btn--icon ds-btn--ghost" type="button" data-back aria-label="ย้อนกลับ">‹</button><h1 class="ds-appbar__title">แก้ไขรายการ</h1></header>
+    <div class="screen-id">S4 แก้ไขรายการ</div>
+    <main class="pad"><form id="f" novalidate class="ds-card">
+      <p style="margin:0 0 12px"><span class="ds-badge ds-badge--primary">${KIND[t.kind]}</span> <span class="ds-muted">${esc(box(t.boxId).name)} · ${when(t.at)}</span></p>
+      ${peer ? `<div class="ds-alert" style="margin-bottom:12px"><span class="ds-alert__icon" aria-hidden="true">ℹ</span>รายการนี้คู่กับกล่อง ${esc(box(peer.boxId)?.name || "")} แก้หรือลบแล้วจะเปลี่ยนทั้งสองฝั่ง</div>` : t.peer ? `<div class="ds-alert ds-alert--warning" style="margin-bottom:12px"><span class="ds-alert__icon" aria-hidden="true">⚠</span>คู่ของรายการนี้อยู่ใน${esc(t.peer)} แก้หรือลบแล้วจะเปลี่ยนเฉพาะกล่องนี้</div>` : ""}
+      ${field("amt", "จำนวนเงิน (บาท)", `<input class="ds-input ds-input--money" id="amt" inputmode="decimal" value="${esc(v.amount)}" ${inv(err.amount)} aria-describedby="amt-e">`, err.amount)}
+      ${field("note", `บันทึกช่วยจำ <span class="ds-optional">(ไม่บังคับ)</span>`, `<input class="ds-input" id="note" maxlength="60" value="${esc(v.note)}">`, "")}
+      <div class="ds-actions"><button type="button" class="ds-btn" data-back>ยกเลิก</button><button class="ds-btn ds-btn--primary">บันทึก</button></div>
+      <button type="button" class="ds-btn ds-btn--ghost ds-btn--block" id="del" style="color:var(--ds-danger);margin-top:8px">ลบรายการ</button>
+    </form></main>`;
+  const back = () => go({ name: "detail", id: screen.back });
+  app.querySelectorAll("[data-back]").forEach(x => x.onclick = back);
+  app.querySelector("#f").onsubmit = e => {
+    e.preventDefault(); const r = { amount: app.querySelector("#amt").value, note: app.querySelector("#note").value }, amt = parseMoney(r.amount);
+    if (typeof amt === "string") return renderEdit({ amount: amt }, r);
+    const s = clone(), a = s.tx.find(x => x.id === t.id); a.amount = amt; a.note = r.note.trim();
+    if (a.pair) s.tx.find(x => x.id === a.pair).amount = amt;
+    const p = problem(s); if (p) return renderEdit({ amount: "แก้แล้ว" + p.replace(/^ยอดกล่อง/, " ยอดกล่อง") }, r);
+    commit(s, "บันทึกแล้ว"); back();
+  };
+  app.querySelector("#del").onclick = async () => {
+    if (!await confirmDialog({ title: "ลบรายการนี้?", body: `${KIND[t.kind]} ${baht(t.amount)}${peer ? " และรายการคู่ในอีกกล่อง" : ""} จะถูกลบ ยอดจะคำนวณใหม่`, ok: "ลบรายการ" })) return;
+    const s = clone(); s.tx = s.tx.filter(x => x.id !== t.id && x.id !== t.pair);
+    const p = problem(s); if (p) return toast("ลบไม่ได้: " + p, "danger");
+    commit(s, "ลบรายการแล้ว"); back();
+  };
+}
+
+/* S5 Move money (bottom sheet). Opened by drag (from, to known) or by the button. */
+function openMove(from = null, to = null, err = "", amount = "") {
+  const bal = balances(), list = state.boxes;
+  from = from ?? list.find(b => b.type !== "debt")?.id; to = to ?? list.find(b => b.id !== from)?.id;
+  const f = box(from), t = box(to), fromDebt = f && f.type === "debt";
+  const opts = (sel, ex) => list.filter(b => b.id !== ex).map(b => `<option value="${b.id}" ${sel === b.id ? "selected" : ""}>${esc(b.name)} (${fmt(bal[b.id])})</option>`).join("");
+  const o = openOverlay(`<div class="ds-sheet" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="screen-id" style="padding:0">S5 ย้ายเงิน</div>
+    <h2 id="mt">ย้ายเงินระหว่างกล่อง</h2><form id="mf" novalidate>
+    ${fromDebt ? `<div class="ds-alert ds-alert--danger" role="alert" style="margin-bottom:12px"><span class="ds-alert__icon" aria-hidden="true">⚠</span>ย้ายเงินออกจากกล่องหนี้สินไม่ได้ เลือกกล่องต้นทางใหม่</div>` : ""}
+    <div class="two">${field("mfrom", "จากกล่อง", `<select class="ds-select" id="mfrom">${opts(from)}</select>`, "")}${field("mto", "ไปกล่อง", `<select class="ds-select" id="mto">${opts(to, from)}</select>`, "")}</div>
+    ${t && t.type === "debt" ? `<div class="ds-alert" style="margin:-4px 0 12px"><span class="ds-alert__icon" aria-hidden="true">ℹ</span>ย้ายเข้ากล่องหนี้สิน = นำเงินไปจ่ายหนี้ (หนี้คงเหลือ ${baht(bal[t.id])})</div>` : ""}
+    ${field("mamt", "จำนวนเงิน (บาท)", `<input class="ds-input ds-input--money" id="mamt" inputmode="decimal" value="${esc(amount)}" ${inv(err)} aria-describedby="mamt-e" data-autofocus>`, err)}
+    <div class="ds-actions"><button class="ds-btn" type="button" id="mc">ยกเลิก</button><button class="ds-btn ds-btn--primary" id="ms" ${fromDebt ? "disabled" : ""}>ย้ายเงิน</button></div></form></div>`);
+  o.querySelector("#mc").onclick = () => closeOverlay();
+  o.querySelector("#mfrom").onchange = e => openMove(+e.target.value, null, "", o.querySelector("#mamt").value);
+  o.querySelector("#mto").onchange = e => openMove(from, +e.target.value, "", o.querySelector("#mamt").value);
+  o.querySelector("#mf").onsubmit = e => {
+    e.preventDefault(); const raw = o.querySelector("#mamt").value, amt = parseMoney(raw), T = box(+o.querySelector("#mto").value);
+    if (typeof amt === "string") return openMove(from, T.id, amt, raw);
+    if (amt > bal[f.id]) return openMove(from, T.id, `ยอดในกล่อง ${f.name} ไม่พอ (มี ${baht(bal[f.id])})`, raw);
+    if (T.type === "debt" && amt > bal[T.id]) return openMove(from, T.id, `จ่ายเกินยอดหนี้คงเหลือ (${baht(bal[T.id])})`, raw);
+    const s = clone(), at = now(), i1 = s.nextId++, i2 = s.nextId++;
+    s.tx.push({ id: i1, boxId: f.id, kind: "out", amount: amt, note: (T.type === "debt" ? "จ่ายหนี้ " : "ไป ") + T.name, at, pair: i2, pairBox: T.id });
+    s.tx.push({ id: i2, boxId: T.id, kind: T.type === "debt" ? "pay" : "in", amount: amt, note: "จาก " + f.name, at, pair: i1, pairBox: f.id });
+    const p = problem(s); if (p) return openMove(from, T.id, p, raw); // FR4.4: both or neither
+    closeOverlay(true); commit(s, `ย้าย ${baht(amt)} ไป ${T.name} แล้ว`); render();
+  };
+}
+
+/* S6 Data: backup, import, storage status (FR5) */
+function renderData() {
+  app.innerHTML = `
+    <header class="ds-appbar"><button class="ds-btn ds-btn--icon ds-btn--ghost" type="button" data-back aria-label="ย้อนกลับ">‹</button><h1 class="ds-appbar__title">จัดการข้อมูล</h1></header>
+    <div class="screen-id">S6 จัดการข้อมูล</div>
+    <main class="pad">
+      ${storageOk ? `<div class="ds-alert ds-alert--success"><span class="ds-alert__icon" aria-hidden="true">✓</span>ข้อมูลเก็บไว้ในเบราว์เซอร์ของเครื่องนี้ ไม่ถูกส่งออกไปที่ไหน</div>` : storageBanner()}
+      <section class="ds-card"><h2 style="margin:0 0 4px;font-size:var(--ds-text-md)">สำรองข้อมูล</h2><p class="ds-muted" style="margin:0 0 12px;font-size:var(--ds-text-sm)">ดาวน์โหลดไฟล์ที่มีทุกกล่อง (${state.boxes.length}) และทุกรายการ (${state.tx.length}) เก็บไว้กันข้อมูลหายเมื่อล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง</p>
+        <button class="ds-btn ds-btn--primary ds-btn--block" type="button" id="bk">สำรองข้อมูล</button></section>
+      <section class="ds-card"><h2 style="margin:0 0 4px;font-size:var(--ds-text-md)">นำเข้าไฟล์สำรอง</h2><p class="ds-muted" style="margin:0 0 12px;font-size:var(--ds-text-sm)">ข้อมูลในไฟล์จะแทนที่ข้อมูลปัจจุบันทั้งหมด จะถามยืนยันก่อน</p>
+        <label class="ds-btn ds-btn--block" for="file">เลือกไฟล์</label><input class="file-in" type="file" id="file" accept="application/json,.json"></section>
+    </main>`;
+  app.querySelector("[data-back]").onclick = () => go({ name: "home" });
+  app.querySelector("#bk").onclick = () => {
+    const d = new Date(), name = `kluengngoen-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.json`;
+    const blob = new Blob([JSON.stringify({ app: "kluengngoen", v: 1, exportedAt: now(), data: state }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("สำรองข้อมูลแล้ว: " + name);
+  };
+  app.querySelector("#file").onchange = async e => {
+    const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+    let d; try { d = JSON.parse(await file.text()); } catch { d = null; }
+    const ok = d && d.app === "kluengngoen" && d.data && Array.isArray(d.data.boxes) && Array.isArray(d.data.tx);
+    if (!ok) return toast("ไฟล์นี้ไม่ใช่ไฟล์สำรองของกล่องเงิน ข้อมูลเดิมยังอยู่ครบ", "danger");
+    const p = problem(d.data); if (p) return toast("นำเข้าไม่ได้: " + p + " ข้อมูลเดิมยังอยู่ครบ", "danger");
+    if (!await confirmDialog({ title: "แทนที่ข้อมูลทั้งหมด?", body: `ไฟล์มี ${d.data.boxes.length} กล่อง และ ${d.data.tx.length} รายการ ข้อมูลปัจจุบันจะถูกแทนที่`, ok: "นำเข้า" })) return;
+    commit(d.data, "นำเข้าข้อมูลแล้ว"); go({ name: "home" });
+  };
+}
+
+/* ---------- Prototype tools ---------- */
+document.getElementById("p-sample").onclick = () => { closeOverlay(true); state = sample(); save(); go({ name: "home" }); };
+document.getElementById("p-empty").onclick = () => { closeOverlay(true); state = { v: 1, nextId: 1, boxes: [], tx: [] }; save(); go({ name: "home" }); };
+function setFid(f) {
+  document.body.classList.toggle("ds-lowfi", f === "low");
+  document.querySelectorAll("[data-fid]").forEach(b => b.setAttribute("aria-pressed", b.dataset.fid === f));
+  const q = new URLSearchParams(location.search); f === "low" ? q.set("fid", "low") : q.delete("fid");
+  history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+}
+document.querySelectorAll("[data-fid]").forEach(b => b.onclick = () => setFid(b.dataset.fid));
+if (new URLSearchParams(location.search).get("fid") === "low") setFid("low");
+// Deep links: #home #new #detail-1 #record #record-3 #move #data #empty
+function fromHash() {
+  const h = location.hash.slice(1);
+  if (h === "empty") { state = { v: 1, nextId: 1, boxes: [], tx: [] }; return go({ name: "home" }); }
+  if (h === "new") return go({ name: "box" });
+  if (h === "data") return go({ name: "data" });
+  if (h === "record") return go({ name: "record" });
+  if (/^record-\d+$/.test(h) && box(+h.slice(7))) return go({ name: "record", id: +h.slice(7) });
+  if (/^detail-\d+$/.test(h) && box(+h.slice(7))) return go({ name: "detail", id: +h.slice(7) });
+  go({ name: "home" }); if (h === "move" && state.boxes.length > 1) openMove();
+}
+window.addEventListener("hashchange", fromHash);
+fromHash();
+</script>
+</body>
+</html>

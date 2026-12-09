@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ต้นแบบ low-fi: กล่องเงิน</title>
+<style>
+  /* Low-fi: grayscale only, system font, no brand styling. Mobile first. */
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #e5e5e5; color: #111; }
+  .proto-bar { background: #333; color: #fff; font-size: 13px; padding: 8px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .proto-bar button { font-size: 13px; min-height: 32px; background: #555; color: #fff; border: 1px solid #888; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+  .app { max-width: 480px; margin: 0 auto; background: #fff; min-height: calc(100vh - 48px); position: relative; padding-bottom: 96px; }
+  header { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 2px solid #111; min-height: 56px; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  main { padding: 16px; }
+  button, input, select { font: inherit; }
+  .btn { min-height: 44px; min-width: 44px; padding: 8px 16px; border: 2px solid #111; background: #fff; border-radius: 6px; cursor: pointer; }
+  .btn.primary { background: #111; color: #fff; }
+  .btn.ghost { border-style: dashed; }
+  .btn:focus-visible, .box:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+  .summary { border: 2px solid #111; border-radius: 8px; padding: 12px; margin-bottom: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .summary .label { font-size: 13px; color: #444; }
+  .summary .value { font-size: 22px; font-weight: 700; }
+  .hint { font-size: 13px; color: #444; margin: 0 0 8px; }
+  .boxes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .box { border: 2px solid #111; border-radius: 8px; padding: 12px; display: flex; align-items: center; gap: 12px; background: #fff; cursor: pointer; touch-action: none; user-select: none; min-height: 64px; }
+  .box .tag { font-size: 12px; border: 1px solid #111; border-radius: 4px; padding: 2px 6px; }
+  .box .name { flex: 1; font-weight: 600; }
+  .box .amt { font-weight: 700; }
+  .box.drop-target { background: #ddd; border-style: dashed; }
+  .box.dragging { opacity: .4; }
+  .ghost-card { position: fixed; pointer-events: none; z-index: 50; opacity: .85; width: 260px; }
+  .fab { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); width: calc(min(480px, 100vw) - 32px); display: flex; gap: 8px; }
+  .fab .btn { flex: 1; }
+  .empty { text-align: center; border: 2px dashed #888; border-radius: 8px; padding: 32px 16px; }
+  .field { display: grid; gap: 4px; margin-bottom: 16px; }
+  .field label { font-weight: 600; }
+  .field input, .field select { min-height: 44px; border: 2px solid #111; border-radius: 6px; padding: 8px; }
+  .error { color: #000; font-size: 14px; font-weight: 600; }
+  .error::before { content: "! "; }
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg .btn[aria-pressed="true"] { background: #111; color: #fff; }
+  .tx { list-style: none; margin: 0; padding: 0; border-top: 1px solid #bbb; }
+  .tx li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #bbb; gap: 8px; }
+  .tx .meta { font-size: 13px; color: #444; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: flex-end; justify-content: center; z-index: 40; }
+  .sheet { background: #fff; width: 100%; max-width: 480px; border-top: 3px solid #111; border-radius: 12px 12px 0 0; padding: 16px; }
+  .sheet h2 { font-size: 18px; margin: 0 0 12px; }
+  .row { display: flex; gap: 8px; }
+  .row .btn { flex: 1; }
+  .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 16px; border-radius: 6px; z-index: 60; }
+  .screen-id { font-size: 11px; color: #666; padding: 4px 16px; }
+  .proto-bar .fid { display: inline-flex; border: 1px solid #888; border-radius: 4px; overflow: hidden; }
+  .proto-bar .fid button { border: 0; border-radius: 0; }
+  .proto-bar .fid button[aria-pressed="true"] { background: #fff; color: #111; }
+
+  /* ---------- Hi-fi: same screens, with colour, type and depth (matches user-flow.html#hi) ----------
+     Draft look for the customer; final tokens come from the Base design system (Design UI stage). */
+  body.hifi { --pri: #0f9d8a; --pri-d: #0b7f70; --ink: #16212e; --mut: #6b7787; --bg: #f3f6f9; --line: #d7dee6;
+    --daily: #2f80ed; --saving: #12a36b; --debt: #e5484d; --other: #8e6bd6;
+    background: #dfe6ec; color: var(--ink); font-family: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif; }
+  .hifi .app { background: var(--bg); }
+  .hifi header { border-bottom: 0; background: #fff; box-shadow: 0 1px 0 #e6ebf0; }
+  .hifi header h1 { font-weight: 700; }
+  .hifi header .btn[aria-label="ย้อนกลับ"] { border: 0; background: var(--bg); border-radius: 50%; }
+  .hifi .screen-id { color: var(--mut); }
+  .hifi .btn { border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-weight: 600; }
+  .hifi .btn.primary { background: var(--pri); border-color: var(--pri); color: #fff; box-shadow: 0 4px 12px rgba(15,157,138,.3); }
+  .hifi .btn.ghost { border: 1.5px dashed var(--pri); color: var(--pri-d); }
+  .hifi .btn:focus-visible, .hifi .box:focus-visible, .hifi input:focus-visible, .hifi select:focus-visible { outline-color: var(--pri-d); }
+  .hifi .summary { border: 0; border-radius: 18px; padding: 16px; background: linear-gradient(135deg, var(--pri), #1fb5a0); color: #fff; box-shadow: 0 8px 20px rgba(15,157,138,.35); }
+  .hifi .summary .label { color: rgba(255,255,255,.88); }
+  .hifi .hint { color: var(--mut); }
+  .hifi .box { border: 0; border-left: 6px solid var(--other); border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 4px 12px rgba(15,23,42,.04); }
+  .hifi .box .tag { border: 0; border-radius: 999px; padding: 2px 8px; color: #fff; background: var(--other); font-weight: 600; }
+  .hifi .box.k-daily { border-left-color: var(--daily); } .hifi .box.k-daily .tag { background: var(--daily); }
+  .hifi .box.k-saving { border-left-color: var(--saving); } .hifi .box.k-saving .tag { background: var(--saving); }
+  .hifi .box.k-debt { border-left-color: var(--debt); } .hifi .box.k-debt .tag { background: var(--debt); }
+  .hifi .box.dragging { opacity: .45; transform: rotate(-2deg); }
+  .hifi .box.drop-target { background: #e8f7f4; border: 2px dashed var(--pri); border-left-width: 6px; }
+  .hifi .fab { background: #fff; bottom: 0; padding: 12px 16px 18px; width: min(480px, 100vw); box-shadow: 0 -4px 14px rgba(15,23,42,.08); }
+  .hifi .empty { border: 0; background: #fff; border-radius: 18px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+  .hifi .empty::before { content: "\1F4E6"; display: block; font-size: 40px; margin-bottom: 4px; }
+  .hifi .field label, .hifi legend { color: var(--mut); font-size: 14px; }
+  .hifi .field input, .hifi .field select { border: 1.5px solid var(--line); border-radius: 12px; background: #fff; }
+  .hifi .error { color: #c9353a; }
+  .hifi .field:has(.error) input { border-color: var(--debt); background: #fff5f5; }
+  .hifi .seg { background: #e9eef3; border-radius: 14px; padding: 4px; gap: 4px; }
+  .hifi .seg .btn { flex: 1; border: 0; background: transparent; box-shadow: none; }
+  .hifi .seg .btn[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,23,42,.15); }
+  .hifi .tx { border-top: 0; background: #fff; border-radius: 14px; padding: 0 12px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+  .hifi .tx li { border-bottom: 1px solid #eef1f4; }
+  .hifi .tx li:last-child { border-bottom: 0; }
+  .hifi .tx .meta { color: var(--mut); }
+  .hifi .tx strong.minus { color: #c9353a; } .hifi .tx strong.plus { color: var(--saving); }
+  .hifi .sheet-bg { background: rgba(15,23,42,.45); }
+  .hifi .sheet { border-top: 0; border-radius: 24px 24px 0 0; }
+  .hifi .sheet::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: #cbd3dc; margin: -4px auto 12px; }
+  .hifi .toast { background: var(--ink); border-radius: 999px; }
+</style>
+</head>
+<body>
+<div class="proto-bar" role="region" aria-label="เครื่องมือทดสอบต้นแบบ">
+  <strong>ต้นแบบ low-fi</strong>
+  <button type="button" id="p-sample">ข้อมูลตัวอย่าง</button>
+  <button type="button" id="p-empty">ล้างข้อมูล (ดูหน้าว่าง)</button>
+  <span class="fid" role="group" aria-label="มุมมอง">
+    <button type="button" data-fid="low" aria-pressed="true">Low-fi</button>
+    <button type="button" data-fid="hi" aria-pressed="false">Hi-fi</button>
+  </span>
+  <span>ลากกล่องไปวางบนอีกกล่องเพื่อย้ายเงิน</span>
+</div>
+<div class="app" id="app"></div>
+
+<script>
+// Prototype only: data lives in memory and resets on reload. No real money.
+const TYPES = { daily: "เงินใช้รายวัน", saving: "เงินเก็บ", debt: "หนี้สิน", other: "อื่น ๆ" };
+let state;
+function sample() {
+  return {
+    boxes: [
+      { id: 1, name: "ใช้จ่ายรายวัน", type: "daily", amount: 3500 },
+      { id: 2, name: "เงินเก็บฉุกเฉิน", type: "saving", amount: 20000 },
+      { id: 3, name: "ผ่อนบัตรเครดิต", type: "debt", amount: 12000 },
+    ],
+    tx: [
+      { boxId: 1, kind: "spend", amount: 120, note: "ข้าวกลางวัน", at: "วันนี้ 12:10" },
+      { boxId: 2, kind: "add", amount: 2000, note: "ฝากเพิ่ม", at: "เมื่อวาน" },
+    ],
+    nextId: 4,
+  };
+}
+state = sample();
+let screen = { name: "home" };
+
+const fmt = n => n.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " บาท";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const box = id => state.boxes.find(b => b.id === id);
+const app = document.getElementById("app");
+
+function go(next) { screen = next; render(); }
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
+// ?embed shows one screen without the test bar, for the screen-flow page (user-flow.html).
+const EMBED = new URLSearchParams(location.search).has("embed");
+if (EMBED) { document.querySelector(".proto-bar").remove(); document.querySelector(".app").style.minHeight = "100vh"; }
+function focusEl(id) { if (!EMBED) document.getElementById(id).focus(); }
+function parseAmount(v) {
+  const n = Number(String(v).replace(/,/g, ""));
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN;
+}
+
+function render() {
+  const s = screen.name;
+  if (s === "home") return renderHome();
+  if (s === "create") return renderCreate();
+  if (s === "detail") return renderDetail();
+  if (s === "record") return renderRecord();
+}
+
+function renderHome() {
+  const have = state.boxes.filter(b => b.type !== "debt").reduce((a, b) => a + b.amount, 0);
+  const debt = state.boxes.filter(b => b.type === "debt").reduce((a, b) => a + b.amount, 0);
+  app.innerHTML = `
+    <div class="screen-id">S1 หน้าแรก</div>
+    <header><h1>กล่องเงินของฉัน</h1></header>
+    <main>
+      <section class="summary" aria-label="ยอดรวม">
+        <div><div class="label">เงินที่มีทั้งหมด</div><div class="value">${fmt(have)}</div></div>
+        <div><div class="label">หนี้คงเหลือ</div><div class="value">${fmt(debt)}</div></div>
+      </section>
+      ${state.boxes.length === 0 ? `
+        <div class="empty">
+          <h2>ยังไม่มีกล่องเงิน</h2>
+          <p>สร้างกล่องแรก เช่น เงินใช้รายวัน เงินเก็บ หรือหนี้สิน</p>
+          <button class="btn primary" data-act="create">+ สร้างกล่องแรก</button>
+        </div>` : `
+        <h2 style="font-size:16px">กล่องทั้งหมด (${state.boxes.length})</h2>
+        <p class="hint">แตะเพื่อดูรายละเอียด หรือกดแล้วลากไปวางบนอีกกล่องเพื่อย้ายเงิน</p>
+        <ul class="boxes">
+          ${state.boxes.map(b => `
+            <li><div class="box k-${b.type}" tabindex="0" role="button" data-box="${b.id}"
+                 aria-label="${esc(b.name)}, ${TYPES[b.type]}, ${b.type === "debt" ? "หนี้คงเหลือ" : "ยอด"} ${fmt(b.amount)}">
+              <span class="tag">${TYPES[b.type]}</span>
+              <span class="name">${esc(b.name)}</span>
+              <span class="amt">${fmt(b.amount)}</span>
+            </div></li>`).join("")}
+        </ul>
+        <p><button class="btn ghost" data-act="create" style="width:100%;margin-top:8px">+ สร้างกล่องใหม่</button></p>`}
+    </main>
+    ${state.boxes.length ? `<div class="fab">
+      <button class="btn primary" data-act="record">+ บันทึกรายการ</button>
+      ${state.boxes.length > 1 ? `<button class="btn" data-act="move">ย้ายเงิน</button>` : ""}
+    </div>` : ""}`;
+  app.querySelectorAll("[data-act=create]").forEach(b => b.onclick = () => go({ name: "create" }));
+  const rec = app.querySelector("[data-act=record]"); if (rec) rec.onclick = () => go({ name: "record", from: "home" });
+  const mv = app.querySelector("[data-act=move]"); if (mv) mv.onclick = () => openMove(null, null);
+  app.querySelectorAll(".box").forEach(el => {
+    el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go({ name: "detail", id: +el.dataset.box }); } };
+    enableDrag(el);
+  });
+}
+
+// Drag a box onto another box (pointer events: works for mouse and touch).
+function enableDrag(el) {
+  let start = null, ghost = null, dragging = false, target = null;
+  el.addEventListener("pointerdown", e => {
+    start = { x: e.clientX, y: e.clientY, t: Date.now() };
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", e => {
+    if (!start) return;
+    const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+    if (!dragging && moved > 10) {
+      dragging = true; el.classList.add("dragging");
+      ghost = el.cloneNode(true); ghost.classList.add("ghost-card"); document.body.appendChild(ghost);
+    }
+    if (dragging) {
+      ghost.style.left = (e.clientX - 130) + "px"; ghost.style.top = (e.clientY - 30) + "px";
+      ghost.style.display = "none";
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      ghost.style.display = "";
+      const over = under && under.closest(".box");
+      document.querySelectorAll(".drop-target").forEach(d => d.classList.remove("drop-target"));
+      target = over && over !== el && !over.classList.contains("ghost-card") ? over : null;
+      if (target) target.classList.add("drop-target");
+    }
+  });
+  el.addEventListener("pointerup", () => {
+    const fromId = +el.dataset.box;
+    if (dragging) {
+      el.classList.remove("dragging"); ghost && ghost.remove();
+      document.querySelectorAll(".drop-target").forEach(d => d.classList.remove("drop-target"));
+      if (target) openMove(fromId, +target.dataset.box);
+    } else if (start) {
+      go({ name: "detail", id: fromId });
+    }
+    start = null; dragging = false; target = null; ghost = null;
+  });
+  el.addEventListener("pointercancel", () => {
+    el.classList.remove("dragging"); ghost && ghost.remove();
+    start = null; dragging = false; target = null;
+  });
+}
+
+function renderCreate(err = {}, values = {}) {
+  app.innerHTML = `
+    <div class="screen-id">S2 สร้างกล่อง</div>
+    <header><button class="btn" data-act="back" aria-label="ย้อนกลับ">&lt;</button><h1>สร้างกล่องใหม่</h1></header>
+    <main>
+      <form id="f" novalidate>
+        <div class="field"><label for="name">ชื่อกล่อง</label>
+          <input id="name" maxlength="40" value="${esc(values.name || "")}" aria-describedby="name-err">
+          ${err.name ? `<div class="error" id="name-err">${err.name}</div>` : ""}</div>
+        <div class="field"><label for="type">ประเภทกล่อง</label>
+          <select id="type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${values.type === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label for="amt">ยอดเริ่มต้น (บาท)</label>
+          <input id="amt" inputmode="decimal" value="${esc(values.amount ?? "0")}" aria-describedby="amt-err amt-hint">
+          <div class="hint" id="amt-hint">กล่องหนี้สิน: ใส่ยอดหนี้ที่ยังค้างอยู่</div>
+          ${err.amount ? `<div class="error" id="amt-err">${err.amount}</div>` : ""}</div>
+        <div class="row"><button type="button" class="btn" data-act="back">ยกเลิก</button><button class="btn primary">สร้างกล่อง</button></div>
+      </form>
+    </main>`;
+  app.querySelectorAll("[data-act=back]").forEach(b => b.onclick = () => go({ name: "home" }));
+  document.getElementById("f").onsubmit = e => {
+    e.preventDefault();
+    const v = { name: document.getElementById("name").value.trim(), type: document.getElementById("type").value, amount: document.getElementById("amt").value };
+    const er = {};
+    if (!v.name) er.name = "กรุณาใส่ชื่อกล่อง";
+    else if (state.boxes.some(b => b.name === v.name)) er.name = "มีกล่องชื่อนี้แล้ว ลองใช้ชื่ออื่น";
+    const n = parseAmount(v.amount);
+    if (Number.isNaN(n) || n < 0) er.amount = "ใส่เป็นตัวเลขตั้งแต่ 0 ขึ้นไป";
+    if (Object.keys(er).length) return renderCreate(er, v);
+    state.boxes.push({ id: state.nextId++, name: v.name, type: v.type, amount: n });
+    toast("สร้างกล่อง " + v.name + " แล้ว"); go({ name: "home" });
+  };
+  focusEl(err.name ? "name" : err.amount ? "amt" : "name");
+}
+
+function renderDetail() {
+  const b = box(screen.id);
+  if (!b) return go({ name: "home" });
+  const list = state.tx.filter(t => t.boxId === b.id);
+  const label = { add: "เพิ่มเงิน", spend: b.type === "debt" ? "จ่ายหนี้" : "ใช้เงิน", in: "ย้ายเข้า", out: "ย้ายออก" };
+  app.innerHTML = `
+    <div class="screen-id">S3 รายละเอียดกล่อง</div>
+    <header><button class="btn" data-act="back" aria-label="ย้อนกลับ">&lt;</button><h1>${esc(b.name)}</h1></header>
+    <main>
+      <section class="summary" style="grid-template-columns:1fr">
+        <div><div class="label">${TYPES[b.type]} · ${b.type === "debt" ? "หนี้คงเหลือ" : "ยอดคงเหลือ"}</div><div class="value">${fmt(b.amount)}</div></div>
+      </section>
+      <h2 style="font-size:16px">รายการล่าสุด</h2>
+      ${list.length ? `<ul class="tx">${list.slice().reverse().map(t => `
+        <li><div><div>${label[t.kind]}${t.note ? " · " + esc(t.note) : ""}</div><div class="meta">${esc(t.at)}</div></div>
+        <strong class="${t.kind === "add" || t.kind === "in" ? "plus" : "minus"}">${t.kind === "add" || t.kind === "in" ? "+" : "-"}${fmt(t.amount)}</strong></li>`).join("")}</ul>`
+        : `<div class="empty"><p>ยังไม่มีรายการในกล่องนี้</p></div>`}
+    </main>
+    <div class="fab">
+      <button class="btn primary" data-act="record">+ บันทึกรายการ</button>
+      ${state.boxes.length > 1 ? `<button class="btn" data-act="move">ย้ายเงิน</button>` : ""}
+    </div>`;
+  app.querySelector("[data-act=back]").onclick = () => go({ name: "home" });
+  app.querySelector("[data-act=record]").onclick = () => go({ name: "record", from: "detail", id: b.id });
+  const mv = app.querySelector("[data-act=move]"); if (mv) mv.onclick = () => openMove(b.id, null);
+}
+
+function renderRecord(err = {}, values = {}) {
+  const fixed = screen.from === "detail" ? box(screen.id) : null;
+  const boxId = values.boxId ?? (fixed ? fixed.id : state.boxes[0].id);
+  const cur = box(+boxId);
+  const kind = values.kind || "spend";
+  const spendLabel = cur.type === "debt" ? "จ่ายหนี้" : "ใช้เงิน";
+  app.innerHTML = `
+    <div class="screen-id">S4 บันทึกรายการ</div>
+    <header><button class="btn" data-act="back" aria-label="ย้อนกลับ">&lt;</button><h1>บันทึกรายการ</h1></header>
+    <main>
+      <form id="f" novalidate>
+        <div class="field"><label for="box">กล่อง</label>
+          ${fixed ? `<input id="box" value="${esc(fixed.name)}" disabled>` :
+          `<select id="box">${state.boxes.map(b => `<option value="${b.id}" ${+boxId === b.id ? "selected" : ""}>${esc(b.name)} (${fmt(b.amount)})</option>`).join("")}</select>`}</div>
+        <fieldset class="field" style="border:0;padding:0"><legend style="font-weight:600;margin-bottom:4px">ประเภทรายการ</legend>
+          <div class="seg">
+            <button type="button" class="btn" data-kind="spend" aria-pressed="${kind === "spend"}">${spendLabel}</button>
+            <button type="button" class="btn" data-kind="add" aria-pressed="${kind === "add"}">${cur.type === "debt" ? "หนี้เพิ่ม" : "เพิ่มเงิน"}</button>
+          </div></fieldset>
+        <div class="field"><label for="amt">จำนวนเงิน (บาท)</label>
+          <input id="amt" inputmode="decimal" value="${esc(values.amount || "")}" aria-describedby="amt-err">
+          ${err.amount ? `<div class="error" id="amt-err">${err.amount}</div>` : ""}</div>
+        <div class="field"><label for="note">บันทึกช่วยจำ (ไม่บังคับ)</label>
+          <input id="note" maxlength="60" value="${esc(values.note || "")}"></div>
+        <div class="row"><button type="button" class="btn" data-act="back">ยกเลิก</button><button class="btn primary">บันทึก</button></div>
+      </form>
+    </main>`;
+  const back = () => fixed ? go({ name: "detail", id: fixed.id }) : go({ name: "home" });
+  app.querySelectorAll("[data-act=back]").forEach(b => b.onclick = back);
+  const read = () => ({ boxId: fixed ? fixed.id : +document.getElementById("box").value, kind: app.querySelector("[aria-pressed=true]").dataset.kind, amount: document.getElementById("amt").value, note: document.getElementById("note").value });
+  app.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => renderRecord({}, { ...read(), kind: b.dataset.kind }));
+  const sel = document.getElementById("box"); if (sel && sel.tagName === "SELECT") sel.onchange = () => renderRecord({}, read());
+  document.getElementById("f").onsubmit = e => {
+    e.preventDefault();
+    const v = read(); const b = box(v.boxId); const n = parseAmount(v.amount);
+    const er = {};
+    if (Number.isNaN(n) || n <= 0) er.amount = "ใส่จำนวนเงินมากกว่า 0";
+    else if (v.kind === "spend" && n > b.amount) er.amount = b.type === "debt" ? "จ่ายเกินยอดหนี้คงเหลือ (" + fmt(b.amount) + ")" : "ยอดในกล่องไม่พอ (มี " + fmt(b.amount) + ")";
+    if (Object.keys(er).length) return renderRecord(er, v);
+    b.amount = Math.round((b.amount + (v.kind === "add" ? n : -n)) * 100) / 100;
+    state.tx.push({ boxId: b.id, kind: v.kind, amount: n, note: v.note.trim(), at: "เมื่อสักครู่" });
+    toast("บันทึกแล้ว"); go({ name: "detail", id: b.id });
+  };
+  focusEl("amt");
+}
+
+// Move money: opened by drag-and-drop (from and to known) or by the button (pick boxes).
+let moveTrigger = null;
+function openMove(fromId, toId, err = "", amount = "") {
+  if (!document.getElementById("sheet")) moveTrigger = document.activeElement;
+  closeSheet();
+  const opts = (sel, exclude) => state.boxes.filter(b => b.id !== exclude).map(b => `<option value="${b.id}" ${sel === b.id ? "selected" : ""}>${esc(b.name)} (${fmt(b.amount)})</option>`).join("");
+  const from = fromId ?? state.boxes.find(b => b.type !== "debt")?.id;
+  const to = toId ?? state.boxes.find(b => b.id !== from)?.id;
+  const bg = document.createElement("div");
+  bg.className = "sheet-bg"; bg.id = "sheet";
+  bg.innerHTML = `
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mv-title">
+      <div class="screen-id" style="padding:0">S5 ย้ายเงิน</div>
+      <h2 id="mv-title">ย้ายเงินระหว่างกล่อง</h2>
+      <form id="mf" novalidate>
+        <div class="field"><label for="mfrom">จากกล่อง</label><select id="mfrom">${opts(from)}</select></div>
+        <div class="field"><label for="mto">ไปกล่อง</label><select id="mto">${opts(to, from)}</select>
+          <div class="hint">ย้ายเข้ากล่องหนี้สิน = นำเงินไปจ่ายหนี้</div></div>
+        <div class="field"><label for="mamt">จำนวนเงิน (บาท)</label>
+          <input id="mamt" inputmode="decimal" value="${esc(amount)}" aria-describedby="mamt-err">
+          ${err ? `<div class="error" id="mamt-err">${err}</div>` : ""}</div>
+        <div class="row"><button type="button" class="btn" id="mcancel">ยกเลิก</button><button class="btn primary">ย้ายเงิน</button></div>
+      </form>
+    </div>`;
+  document.body.appendChild(bg);
+  const close = () => { closeSheet(); if (moveTrigger && moveTrigger.isConnected) moveTrigger.focus(); };
+  document.getElementById("mcancel").onclick = close;
+  bg.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  document.getElementById("mfrom").onchange = e => openMove(+e.target.value, null, "", document.getElementById("mamt").value);
+  document.getElementById("mf").onsubmit = e => {
+    e.preventDefault();
+    const f = box(+document.getElementById("mfrom").value), t = box(+document.getElementById("mto").value);
+    const n = parseAmount(document.getElementById("mamt").value);
+    let er = "";
+    if (f.type === "debt") er = "ย้ายเงินออกจากกล่องหนี้สินไม่ได้";
+    else if (Number.isNaN(n) || n <= 0) er = "ใส่จำนวนเงินมากกว่า 0";
+    else if (n > f.amount) er = "ยอดในกล่อง " + f.name + " ไม่พอ (มี " + fmt(f.amount) + ")";
+    else if (t.type === "debt" && n > t.amount) er = "เกินยอดหนี้คงเหลือ (" + fmt(t.amount) + ")";
+    if (er) return openMove(f.id, t.id, er, document.getElementById("mamt").value);
+    f.amount = Math.round((f.amount - n) * 100) / 100;
+    t.amount = Math.round((t.amount + (t.type === "debt" ? -n : n)) * 100) / 100;
+    state.tx.push({ boxId: f.id, kind: "out", amount: n, note: "ไป " + t.name, at: "เมื่อสักครู่" });
+    state.tx.push({ boxId: t.id, kind: t.type === "debt" ? "spend" : "in", amount: n, note: "จาก " + f.name, at: "เมื่อสักครู่" });
+    closeSheet(); toast("ย้าย " + fmt(n) + " ไป " + t.name + " แล้ว"); render();
+  };
+  focusEl("mamt");
+}
+function closeSheet() { const s = document.getElementById("sheet"); if (s) s.remove(); }
+
+document.getElementById("p-sample").onclick = () => { closeSheet(); state = sample(); go({ name: "home" }); };
+document.getElementById("p-empty").onclick = () => { closeSheet(); state = { boxes: [], tx: [], nextId: 1 }; go({ name: "home" }); };
+
+// Deep links from the flow chart (user-flow.html): #empty, #home, #create, #record, #detail-1, #move
+// Extra states for the screen-flow captures: #empty-created, #create-filled, #create-error,
+// #record-<box id>, #record-filled, #record-error, #detail-1-after, #dragging, #move-2-3, #move-error, #home-after-move
+function openFromHash() {
+  const h = location.hash.slice(1);
+  closeSheet();
+  state = sample();
+  if (h === "empty") { state = { boxes: [], tx: [], nextId: 1 }; return go({ name: "home" }); }
+  if (h === "empty-created") { state = { boxes: [{ id: 1, name: "ใช้จ่ายรายวัน", type: "daily", amount: 3500 }], tx: [], nextId: 2 }; return go({ name: "home" }); }
+  if (h === "create") return go({ name: "create" });
+  if (h === "create-filled") { screen = { name: "create" }; return renderCreate({}, { name: "ใช้จ่ายรายวัน", type: "daily", amount: "3500" }); }
+  if (h === "create-error") { screen = { name: "create" }; return renderCreate({ name: "กรุณาใส่ชื่อกล่อง" }, { name: "", type: "daily", amount: "3500" }); }
+  if (h === "record") return go({ name: "record", from: "home" });
+  if (/^record-\d+$/.test(h) && box(+h.slice(7))) return go({ name: "record", from: "detail", id: +h.slice(7) });
+  if (h === "record-filled") { screen = { name: "record", from: "home" }; return renderRecord({}, { boxId: 1, kind: "spend", amount: "120", note: "ข้าวกลางวัน" }); }
+  if (h === "record-error") { screen = { name: "record", from: "home" }; return renderRecord({ amount: "ยอดในกล่องไม่พอ (มี " + fmt(3500) + ")" }, { boxId: 1, kind: "spend", amount: "5000", note: "" }); }
+  if (h === "detail-1-after") {
+    state.boxes[0].amount = 3380; state.tx.push({ boxId: 1, kind: "spend", amount: 120, note: "ข้าวกลางวัน", at: "เมื่อสักครู่" });
+    return go({ name: "detail", id: 1 });
+  }
+  if (h.startsWith("detail-") && box(+h.slice(7))) return go({ name: "detail", id: +h.slice(7) });
+  if (h === "home-after-move") { state.boxes[1].amount = 18000; state.boxes[2].amount = 10000; return go({ name: "home" }); }
+  go({ name: "home" });
+  if (h === "dragging") {
+    const els = app.querySelectorAll(".box");
+    els[1].classList.add("dragging"); els[2].classList.add("drop-target");
+  }
+  if (h === "move") openMove(null, null);
+  if (h === "move-2-3") openMove(2, 3);
+  if (h === "move-2-3-filled") { openMove(2, 3, "", "2000"); }
+  if (h === "move-error") openMove(2, 3, "ยอดในกล่อง เงินเก็บฉุกเฉิน ไม่พอ (มี " + fmt(20000) + ")", "25000");
+}
+window.addEventListener("hashchange", openFromHash);
+
+// Low-fi / Hi-fi switch: ?fid=hi opens straight into Hi-fi (screen links like #create still work)
+function setFid(f) {
+  document.body.classList.toggle("hifi", f === "hi");
+  document.querySelectorAll("[data-fid]").forEach(b => b.setAttribute("aria-pressed", b.dataset.fid === f));
+  const q = new URLSearchParams(location.search);
+  if (f === "hi") q.set("fid", "hi"); else q.delete("fid");
+  history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+}
+document.querySelectorAll("[data-fid]").forEach(b => b.onclick = () => setFid(b.dataset.fid));
+if (new URLSearchParams(location.search).get("fid") === "hi") setFid("hi");
+openFromHash();
+</script>
+</body>
+</html>

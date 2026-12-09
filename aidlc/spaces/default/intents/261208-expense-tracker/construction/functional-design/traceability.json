@@ -1,0 +1,39 @@
+{
+  "stage": "functional-design",
+  "upstream_ids": ["FR1.1","FR1.2","FR1.3","FR1.4","FR2.1","FR2.2","FR2.3","FR2.4","FR2.5","FR2.6","FR3.1","FR3.2","FR3.3","FR3.4","FR3.5","FR3.6","FR3.7","FR3.8","FR4.1","FR4.2","FR4.3","FR4.4","FR4.5","FR5.1","FR5.2","FR5.3","FR5.4"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "BR1.1, BR1.2, BR1.3, BR1.4" },
+    { "id": "FR1.2", "status": "OK", "target": "BR1.5" },
+    { "id": "FR1.3", "status": "OK", "target": "BR1.3, BR1.7" },
+    { "id": "FR1.4", "status": "OK", "target": "BR1.6, BR5.3" },
+    { "id": "FR2.1", "status": "OK", "target": "BR3.1" },
+    { "id": "FR2.2", "status": "OK", "target": "BR3.2" },
+    { "id": "FR2.3", "status": "OK", "target": "BR3.6" },
+    { "id": "FR2.4", "status": "OK", "target": "BR3.3, BR3.4, BR3.5" },
+    { "id": "FR2.5", "status": "OK", "target": "BR3.7" },
+    { "id": "FR2.6", "status": "OK", "target": "BR6.1" },
+    { "id": "FR3.1", "status": "OK", "target": "BR2.1, BR2.4, BR4.1" },
+    { "id": "FR3.2", "status": "OK", "target": "BR4.2, BR2.4" },
+    { "id": "FR3.3", "status": "OK", "target": "BR4.6" },
+    { "id": "FR3.4", "status": "OK", "target": "BR4.3" },
+    { "id": "FR3.5", "status": "OK", "target": "BR4.4" },
+    { "id": "FR3.6", "status": "OK", "target": "BR5.1, BR5.2, BR5.4" },
+    { "id": "FR3.7", "status": "OK", "target": "BR5.2, BR5.4, BR5.5" },
+    { "id": "FR3.8", "status": "OK", "target": "BR4.5" },
+    { "id": "FR4.1", "status": "OK", "target": "BR6.5" },
+    { "id": "FR4.2", "status": "OK", "target": "BR6.6" },
+    { "id": "FR4.3", "status": "OK", "target": "BR6.2, BR6.3" },
+    { "id": "FR4.4", "status": "OK", "target": "BR6.4, BR2.5" },
+    { "id": "FR4.5", "status": "OK", "target": "BR6.7" },
+    { "id": "FR5.1", "status": "OK", "target": "BR7.1" },
+    { "id": "FR5.2", "status": "OK", "target": "BR7.3" },
+    { "id": "FR5.3", "status": "OK", "target": "BR7.4" },
+    { "id": "FR5.4", "status": "OK", "target": "BR7.2" }
+  ],
+  "reverse": [
+    { "id": "BR2.2", "status": "N/A", "target": "NFR4 และ NFR5: เก็บเงินเป็นสตางค์และรูปแบบตัวเลข" },
+    { "id": "BR2.3", "status": "N/A", "target": "NFR4: ยอดคำนวณจากรายการเพื่อให้ถูกต้องเสมอ" },
+    { "id": "BR7.5", "status": "N/A", "target": "คำตอบ Q4 ของขั้นนี้ ปิดข้อสังเกต R-05 ของ requirement เรื่องเตือนสำรองข้อมูล" },
+    { "id": "BR7.6", "status": "N/A", "target": "ข้อสันนิษฐานเรื่องหลายแท็บใน requirements.md" }
+  ]
+}

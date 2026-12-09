@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Stories: กล่องเงิน</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { --ink: #16212e; --mut: #5b6370; --line: #dde2e8; --bg: #f4f6f9; --pri: #0f9d8a; --pri-d: #0b7f70; }
+  body { margin: 0; font-family: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+  a { color: var(--pri-d); }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .top { background: linear-gradient(135deg, var(--pri), #1fb5a0); color: #fff; padding: 20px; }
+  .top .in, main { max-width: 1000px; margin: 0 auto; }
+  .top h1 { margin: 0; font-size: 24px; }
+  .top p { margin: 4px 0 0; opacity: .92; }
+  .top a { color: #fff; }
+  .bar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); }
+  .bar .in { max-width: 1000px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .bar button { font: inherit; font-size: 13px; min-height: 38px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0 12px; cursor: pointer; }
+  .bar button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bar .sp { flex: 1; }
+  main { padding: 16px; }
+  .persona { background: #fff; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.06); display: flex; gap: 14px; align-items: center; }
+  .persona .av { font-size: 34px; }
+  h2.grp { font-size: 17px; margin: 22px 0 8px; }
+  details.story { background: #fff; border-radius: 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(15,23,42,.06); border-left: 5px solid var(--pri); }
+  details.story.should { border-left-color: #d6a91a; }
+  details.story > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-height: 52px; }
+  details.story > summary::-webkit-details-marker { display: none; }
+  .sid { font-family: ui-monospace, Menlo, monospace; font-weight: 700; }
+  .ttl { font-weight: 600; flex: 1; min-width: 180px; }
+  .pill { border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; background: #e8f7f4; color: var(--pri-d); }
+  .pill.should { background: #fff4d6; color: #8a5a00; }
+  .body { padding: 0 18px 16px; }
+  .us { background: var(--bg); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
+  .lbl { font-size: 12px; font-weight: 700; color: var(--mut); text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 6px; }
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .flow .st { display: flex; align-items: center; gap: 6px; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 13.5px; max-width: 280px; }
+  .flow .st a.scr { flex: none; text-decoration: none; background: var(--ink); color: #fff; border-radius: 6px; padding: 1px 7px; font-size: 12px; font-weight: 700; }
+  .flow .st a.scr:hover { background: var(--pri); }
+  .flow .st span.scr { flex: none; background: #8a94a3; color: #fff; border-radius: 6px; padding: 1px 7px; font-size: 12px; font-weight: 700; }
+  .flow .ar { color: var(--mut); font-weight: 700; }
+  ul.ac { margin: 0; padding-left: 0; list-style: none; }
+  ul.ac li { padding: 7px 0; border-bottom: 1px solid #eef1f4; font-size: 14px; }
+  ul.ac li:last-child { border-bottom: 0; }
+  ul.ac b { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; margin-right: 6px; }
+  .gwt { color: var(--mut); font-weight: 700; }
+  .reqs { font-size: 13px; color: var(--mut); }
+  .reqs a { font-family: ui-monospace, Menlo, monospace; }
+  .note { background: #fff4d6; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1>User Stories: กล่องเงิน</h1>
+  <p>16 stories ใน 5 กลุ่ม แต่ละ story มี flow ทีละขั้น และกดรหัสหน้าจอเพื่อเปิดหน้านั้นในต้นแบบได้ · <a href="index.html">กลับ PRD</a> · ฉบับจริง: <a href="../inception/user-stories/stories.md">stories.md</a></p>
+</div></header>
+<div class="bar"><div class="in">
+  <button type="button" data-p="all" aria-pressed="true">ทั้งหมด</button>
+  <button type="button" data-p="Must" aria-pressed="false">Must</button>
+  <button type="button" data-p="Should" aria-pressed="false">Should</button>
+  <span class="sp"></span>
+  <span style="font-size:13px;color:#5b6370">เปิดหน้าจอแบบ:</span>
+  <button type="button" data-f="low" aria-pressed="false">Low-fi</button>
+  <button type="button" data-f="hi" aria-pressed="true">Hi-fi</button>
+  <button type="button" id="all">เปิดทั้งหมด</button>
+</div></div>
+<main>
+  <div class="persona"><span class="av" aria-hidden="true">👩‍💼</span><div><b>P1 ฝน</b> พนักงานบริษัท อายุ 28 ปี แบ่งเงินเป็นก้อน มีหนี้บัตรเครดิต และอยากคุมรายจ่ายรายวัน ใช้บนมือถือเป็นหลัก · <a href="../inception/user-stories/personas.md">personas.md</a></div></div>
+  <div id="list"></div>
+  <div class="note"><b>คำถามเปิด:</b> รายการที่คู่ของมันอยู่ในกล่องที่ลบแล้ว จะแก้หรือลบได้หรือไม่ · ยอดเริ่มต้นของกล่องควรแก้ได้หรือไม่ · การเตือนให้สำรองข้อมูล ทั้งหมดจะตัดสินในขั้น Functional Design</div>
+</main>
+<script>
+// View of stories.md. Screen links open the prototype at that screen; S6 is new and not in the prototype yet.
+// Screen links open the latest (Design UI) prototype. Its deep links: home, new, detail-N, record, record-N, move, data, empty
+const P = "../inception/refined-mockups/prototype/index.html";
+const MAP = { create: "new", "create-filled": "new", "empty-created": "home", "record-filled": "record", "detail-1-after": "detail-1",
+  dragging: "home", "move-2-3-filled": "move", "home-after-move": "home" };
+const S6 = "data";
+const G = {
+  US1: "US1 เริ่มใช้ครั้งแรก (UJ-01)", US2: "US2 บันทึกรายจ่ายประจำวัน (UJ-02)", US3: "US3 ย้ายเงินและจ่ายหนี้ (UJ-03)",
+  US4: "US4 จัดการกล่องและรายการ", US5: "US5 ข้อมูล",
+};
+const S = [
+  { id: "US1.1", t: "สร้างกล่องแรก", p: "Must", r: ["FR1.1", "FR2.5", "NFR3"],
+    us: "ในฐานะ ฝน ฉันต้องการสร้างกล่องเงินกล่องแรกได้ทันทีที่เปิดแอป เพื่อเริ่มแบ่งเงินได้โดยไม่ต้องตั้งค่าอะไรก่อน",
+    f: [["S1", "empty", "หน้าว่าง กด + สร้างกล่องแรก"], ["S2", "create-filled", "กรอกชื่อ ประเภท ยอดเริ่มต้น กดสร้าง"], ["S1", "empty-created", "เห็นกล่องใหม่และยอดรวม"]],
+    ac: [["AC1.1.1", "ยังไม่มีกล่อง", "เปิดแอป", "เห็นยอดรวม 0.00 ข้อความ \"ยังไม่มีกล่องเงิน\" และปุ่มสร้างกล่องแรก ไม่เห็นปุ่มบันทึกหรือย้ายเงิน"],
+         ["AC1.1.2", "อยู่ที่ S2", "สร้าง \"ใช้จ่ายรายวัน\" ยอด 3500", "กลับ S1 เห็นกล่อง 3,500.00 และเงินที่มีทั้งหมด 3,500.00"],
+         ["AC1.1.3", "ช่องชื่อว่าง", "กดสร้าง", "เห็น \"กรุณาใส่ชื่อกล่อง\" ค่าอื่นยังอยู่"],
+         ["AC1.1.4", "มีกล่อง \"เงินเก็บ\" แล้ว", "สร้าง \" เงินเก็บ \"", "เห็น \"มีกล่องชื่อนี้แล้ว\""],
+         ["AC1.1.5", "ยอดเป็น -1 หรือ abc", "กดสร้าง", "เห็น \"ใส่เป็นตัวเลขตั้งแต่ 0 ขึ้นไป\""],
+         ["AC1.1.6", "ผู้ใช้ใหม่ไม่มีคนช่วย", "เปิดแอปจนบันทึกรายการแรก", "ใช้เวลาไม่เกิน 2 นาทีบนมือถือ (ทดสอบ 3 คน)"]] },
+  { id: "US1.2", t: "ดูภาพรวมเงินและหนี้", p: "Must", r: ["FR2.1", "FR2.2", "FR2.3", "NFR5"],
+    us: "ในฐานะ ฝน ฉันต้องการเห็นเงินที่มีทั้งหมดแยกจากหนี้คงเหลือ และยอดทุกกล่องในหน้าเดียว เพื่อรู้ทันทีว่าเงินแต่ละก้อนเหลือเท่าไหร่",
+    f: [["S1", "home", "เห็นเงินที่มีทั้งหมด หนี้คงเหลือ และรายการกล่อง"]],
+    ac: [["AC1.2.1", "ใช้จ่าย 3,500 เงินเก็บ 20,000 หนี้ 12,000", "เปิด S1", "เงินที่มี 23,500.00 หนี้คงเหลือ 12,000.00"],
+         ["AC1.2.2", "มี 3 กล่อง", "เปิด S1", "เรียงตามลำดับที่สร้าง แสดงประเภท ชื่อ ยอด"],
+         ["AC1.2.3", "ชื่อยาว 40 ตัว", "แสดงบนจอ 360px", "ตัดด้วย ... ไม่เลื่อนแนวนอน"],
+         ["AC1.2.4", "ยอด 1234567.5", "แสดง", "เห็น 1,234,567.50 บาท"]] },
+  { id: "US1.3", t: "ตั้งงบต่อวัน", p: "Must", r: ["FR1.2"],
+    us: "ในฐานะ ฝน ฉันต้องการตั้งงบต่อวันให้กล่องเงินใช้รายวัน เพื่อให้แอปบอกได้ว่าวันนี้ใช้เกินงบหรือยัง",
+    f: [["S2", "create", "เลือกประเภทเงินใช้รายวัน ช่องงบต่อวันปรากฏ"], ["S2", "create", "ใส่งบ 300 กดสร้าง"]],
+    ac: [["AC1.3.1", "เลือกประเภทเงินใช้รายวัน", "ดูฟอร์ม", "มีช่องงบต่อวันที่ไม่บังคับ ประเภทอื่นไม่มี"],
+         ["AC1.3.2", "ใส่งบ 300", "กดสร้าง", "กล่องมีงบ 300.00 ต่อวัน"],
+         ["AC1.3.3", "เว้นงบว่าง", "กดสร้าง", "ไม่มีงบ ไม่แสดงยอดเทียบงบ"],
+         ["AC1.3.4", "งบ 0 หรือติดลบ", "กดสร้าง", "เห็น \"งบต้องมากกว่า 0 หรือเว้นว่าง\""]] },
+  { id: "US2.1", t: "บันทึกใช้เงินหรือเพิ่มเงิน", p: "Must", r: ["FR3.1", "FR3.4", "FR3.5", "FR3.8", "NFR4"],
+    us: "ในฐานะ ฝน ฉันต้องการบันทึกเงินที่ใช้หรือได้เพิ่มลงในกล่อง จากหน้าแรกหรือหน้ากล่องก็ได้ เพื่อให้ยอดในแอปตรงกับเงินจริง",
+    f: [["S1", "home", "กด + บันทึกรายการ (หรือแตะกล่องไป S3)"], ["S4", "record-filled", "เลือกใช้เงิน ใส่ 120 บันทึก ข้าวกลางวัน"], ["S3", "detail-1-after", "ยอดใหม่ รายการใหม่อยู่บนสุด"]],
+    ac: [["AC2.1.1", "กล่องมี 3,500", "ใช้เงิน 120", "เหลือ 3,380.00 รายการอยู่บนสุดพร้อมเวลา"],
+         ["AC2.1.2", "กล่องมี 3,500", "ใช้เงิน 5,000", "ไม่บันทึก เห็น \"ยอดในกล่องไม่พอ (มี 3,500.00 บาท)\""],
+         ["AC2.1.3", "กล่องมี 3,500", "ใช้ 3,500 พอดี", "บันทึกได้ เหลือ 0.00"],
+         ["AC2.1.4", "จำนวนว่าง 0 หรือ 10.555", "กดบันทึก", "เห็นข้อความแจ้ง ไม่บันทึก"],
+         ["AC2.1.5", "กดบันทึกสองครั้งเร็ว ๆ", "ระบบบันทึก", "มีรายการเดียว"],
+         ["AC2.1.6", "ยอด 1.00", "ใช้ 0.1 สามครั้ง", "เหลือ 0.70 พอดี"],
+         ["AC2.1.7", "บันทึกช่วยจำครบ 60 ตัว", "พิมพ์ต่อ", "พิมพ์ต่อไม่ได้"]] },
+  { id: "US2.2", t: "ดูยอดใช้วันนี้เทียบงบ", p: "Must", r: ["FR2.4", "NFR9"],
+    us: "ในฐานะ ฝน ฉันต้องการเห็นว่าวันนี้ใช้ไปเท่าไหร่เทียบกับงบ และรู้ทันทีเมื่อใช้เกิน เพื่อหยุดใช้เงินก่อนเกินมากขึ้น",
+    f: [["S1", "home", "กล่องเงินใช้รายวันแสดง ใช้ไปวันนี้ / งบ"], ["S4", "record-filled", "บันทึกใช้เงิน"], ["S1", null, "เกินงบ: แสดง \"เกินงบ X บาท\" พร้อมไอคอน (ยังไม่มีในต้นแบบ)"]],
+    ac: [["AC2.2.1", "งบ 300 วันนี้ใช้ 120 กับ 50", "เปิด S1", "เห็น ใช้ไปวันนี้ 170.00 / งบ 300.00"],
+         ["AC2.2.2", "งบ 300 ใช้ไป 350", "เปิด S1", "เห็น \"เกินงบ 50.00 บาท\" พร้อมไอคอน และโปรแกรมอ่านหน้าจออ่านได้"],
+         ["AC2.2.3", "งบ 300 ใช้ไป 300", "เปิด S1", "ครบงบ แต่ไม่ถือว่าเกิน"],
+         ["AC2.2.4", "ย้ายออก 500 วันนี้", "ดูยอดใช้วันนี้", "ไม่นับเป็นการใช้"],
+         ["AC2.2.5", "เมื่อวานใช้ 350", "เปิดหลังเที่ยงคืน", "ใช้ไปวันนี้ 0.00"]] },
+  { id: "US3.1", t: "ลากกล่องเพื่อย้ายเงิน", p: "Must", r: ["FR4.1", "FR4.3", "FR4.4", "FR4.5"],
+    us: "ในฐานะ ฝน ฉันต้องการกดค้างที่กล่องแล้วลากไปวางบนอีกกล่อง แล้วใส่จำนวน เพื่อย้ายเงินได้เร็วเหมือนแอป Make",
+    f: [["S1", "home", "กดค้างกล่องเงินเก็บ 0.5 วินาที"], ["S1", "dragging", "ลากไปวางบนอีกกล่อง"], ["S5", "move-2-3-filled", "ใส่จำนวน กดย้ายเงิน"], ["S1", "home-after-move", "ยอดสองกล่องอัปเดต"]],
+    ac: [["AC3.1.1", "เงินเก็บ 20,000 ใช้จ่าย 3,500", "ลากแล้วย้าย 2,000", "เงินเก็บ 18,000.00 ใช้จ่าย 5,500.00 เงินที่มีรวม 23,500.00 เท่าเดิม"],
+         ["AC3.1.2", "ย้ายสำเร็จ", "ดู S3 ทั้งสองกล่อง", "มีรายการย้ายออกและย้ายเข้าคู่กัน"],
+         ["AC3.1.3", "ปัดนิ้วโดยไม่กดค้าง", "เลื่อน", "หน้าจอเลื่อนปกติ ไม่เริ่มลาก"],
+         ["AC3.1.4", "กำลังลาก", "ปล่อยบนที่ว่างหรือกล่องเดิม", "ไม่มีอะไรเปลี่ยน"],
+         ["AC3.1.5", "ลากกล่องหนี้ไปวาง", "S5 เปิด", "เห็น \"ย้ายเงินออกจากกล่องหนี้สินไม่ได้\""],
+         ["AC3.1.6", "เงินเก็บ 20,000", "ย้าย 25,000", "ไม่ย้าย เห็นยอดไม่พอ"],
+         ["AC3.1.7", "บันทึกฝั่งปลายทางล้มเหลว", "ย้าย", "ไม่มีรายการใดถูกบันทึก ยอดไม่เปลี่ยน"]] },
+  { id: "US3.2", t: "ย้ายเงินด้วยปุ่ม", p: "Must", r: ["FR4.2", "FR2.6", "NFR2"],
+    us: "ในฐานะ ฝน ฉันต้องการย้ายเงินด้วยการกดปุ่มแล้วเลือกกล่องเอง เพื่อใช้ได้ตอนที่ลากไม่ถนัดหรือใช้คีย์บอร์ด",
+    f: [["S1", "home", "กดปุ่ม ย้ายเงิน (หรือจาก S3)"], ["S5", "move", "เลือกต้นทาง ปลายทาง ใส่จำนวน"], ["S1", "home-after-move", "ยอดอัปเดต"]],
+    ac: [["AC3.2.1", "มีกล่องเดียว", "เปิด S1", "ไม่เห็นปุ่มย้ายเงิน"],
+         ["AC3.2.2", "มี 2 กล่องขึ้นไป", "กดย้ายเงินจาก S3", "ต้นทางเป็นกล่องนั้นไว้แล้ว"],
+         ["AC3.2.3", "ใช้คีย์บอร์ดอย่างเดียว", "Tab, Enter, เลือก, ใส่จำนวน, Enter", "ย้ายสำเร็จโดยไม่ใช้เมาส์"],
+         ["AC3.2.4", "S5 เปิดอยู่", "กด Escape หรือยกเลิก", "ปิด ไม่มีอะไรเปลี่ยน โฟกัสกลับปุ่มเดิม"]] },
+  { id: "US3.3", t: "จ่ายหนี้และเลือกแหล่งเงิน", p: "Must", r: ["FR3.2"],
+    us: "ในฐานะ ฝน ฉันต้องการบันทึกการจ่ายหนี้ และเลือกว่าจ่ายจากกล่องไหนหรือเงินนอกแอป เพื่อให้หนี้และเงินที่มีตรงกับความจริง",
+    f: [["S3", "detail-3", "กล่องหนี้ กด + บันทึกรายการ"], ["S4", "record-3", "จ่ายหนี้ เลือกแหล่งเงิน ใส่จำนวน (การเลือกแหล่งเงินยังไม่มีในต้นแบบ)"], ["S3", "detail-3", "หนี้คงเหลือลดลง"]],
+    ac: [["AC3.3.1", "หนี้ 12,000 เงินเก็บ 20,000", "จ่าย 3,000 จากเงินเก็บ", "หนี้ 9,000.00 เงินเก็บ 17,000.00 มีรายการคู่"],
+         ["AC3.3.2", "หนี้ 12,000", "จ่าย 3,000 จากเงินนอกแอป", "หนี้ 9,000.00 กล่องอื่นไม่เปลี่ยน"],
+         ["AC3.3.3", "หนี้ 12,000", "จ่าย 15,000", "ไม่บันทึก เห็นจ่ายเกินยอดหนี้"],
+         ["AC3.3.4", "เงินเก็บ 1,000", "จ่าย 3,000 จากเงินเก็บ", "ไม่บันทึก เห็นยอดไม่พอ"],
+         ["AC3.3.5", "ยังไม่เลือกแหล่งเงิน", "กดบันทึก", "เห็น \"กรุณาเลือกแหล่งเงิน\""]] },
+  { id: "US3.4", t: "บันทึกหนี้เพิ่ม", p: "Must", r: ["FR3.3"],
+    us: "ในฐานะ ฝน ฉันต้องการบันทึกเมื่อมีหนี้เพิ่ม เช่น รูดบัตรเพิ่ม เพื่อให้ยอดหนี้ในแอปตรงกับยอดจริง",
+    f: [["S3", "detail-3", "กล่องหนี้ กด + บันทึกรายการ"], ["S4", "record-3", "เลือกหนี้เพิ่ม ใส่จำนวน"], ["S3", "detail-3", "หนี้คงเหลือเพิ่มขึ้น"]],
+    ac: [["AC3.4.1", "หนี้ 12,000", "หนี้เพิ่ม 1,500", "หนี้ 13,500.00 เงินที่มีไม่เปลี่ยน"],
+         ["AC3.4.2", "หนี้ 9,999,000", "หนี้เพิ่ม 1,000", "ไม่บันทึก เห็นยอดหนี้เกินเพดาน"]] },
+  { id: "US4.1", t: "แก้ไขกล่อง", p: "Must", r: ["FR1.3"],
+    us: "ในฐานะ ฝน ฉันต้องการแก้ชื่อกล่องและงบต่อวันได้ เพื่อปรับให้ตรงกับการใช้เงินที่เปลี่ยนไป",
+    f: [["S3", "detail-1", "กด แก้ไขกล่อง (ยังไม่มีในต้นแบบ)"], ["S2", "create-filled", "แก้ชื่อหรืองบ กดบันทึก"], ["S3", "detail-1", "แสดงชื่อหรืองบใหม่"]],
+    ac: [["AC4.1.1", "กล่องใช้จ่ายรายวัน", "แก้ชื่อเป็น กินข้าว", "S1 และ S3 แสดงชื่อใหม่ ยอดไม่เปลี่ยน"],
+         ["AC4.1.2", "มีกล่อง เงินเก็บ แล้ว", "แก้ชื่อกล่องอื่นเป็น เงินเก็บ", "เห็น \"มีกล่องชื่อนี้แล้ว\""],
+         ["AC4.1.3", "หน้าแก้ไขกล่อง", "ดูฟอร์ม", "ไม่มีช่องเปลี่ยนประเภท"],
+         ["AC4.1.4", "งบ 300", "แก้เป็น 500", "ยอดเทียบงบคำนวณกับ 500 ทันที"]] },
+  { id: "US4.2", t: "ลบกล่อง", p: "Must", r: ["FR1.4"],
+    us: "ในฐานะ ฝน ฉันต้องการลบกล่องที่ไม่ใช้หลังยืนยัน เพื่อให้หน้าแรกเหลือแต่กล่องที่ใช้จริง และไม่เผลอลบ",
+    f: [["S3", "detail-1", "กด ลบกล่อง (ยังไม่มีในต้นแบบ)"], ["S3", null, "หน้ายืนยันแสดงชื่อ ยอด จำนวนรายการ"], ["S1", "home", "กล่องหายไป"]],
+    ac: [["AC4.2.1", "กล่องมี 3,380 และ 2 รายการ", "กดลบ", "ยืนยันแสดงชื่อ ยอด และ 2 รายการจะหายไป"],
+         ["AC4.2.2", "หน้ายืนยันเปิด", "กดยกเลิก", "ไม่มีอะไรเปลี่ยน"],
+         ["AC4.2.3", "เคยย้ายเงินกับเงินเก็บ", "ลบ", "รายการในเงินเก็บยังอยู่ แสดงกล่องที่ลบแล้ว ยอดไม่เปลี่ยน"],
+         ["AC4.2.4", "ลบสำเร็จ", "ดู S1", "เงินที่มีลดลงเท่ายอดกล่องที่ลบ"]] },
+  { id: "US4.3", t: "แก้ไขรายการ", p: "Must", r: ["FR3.6", "NFR4"],
+    us: "ในฐานะ ฝน ฉันต้องการแก้จำนวนและบันทึกช่วยจำของรายการที่กรอกผิด เพื่อให้ยอดถูกต้องโดยไม่ต้องลบแล้วบันทึกใหม่",
+    f: [["S3", "detail-1", "แตะรายการ (ยังไม่มีในต้นแบบ)"], ["S4", null, "หน้าแก้ไขรายการ แก้แล้วกดบันทึก"], ["S3", "detail-1", "ยอดคำนวณใหม่"]],
+    ac: [["AC4.3.1", "ใช้ 120 จาก 3,500", "แก้เป็น 200", "เหลือ 3,300.00"],
+         ["AC4.3.2", "เพิ่มเงิน 1,000 กล่องเหลือ 500", "แก้เป็น 100", "ไม่บันทึก เพราะยอดจะติดลบ"],
+         ["AC4.3.3", "ย้ายเงิน 2,000", "แก้เป็น 1,500", "ทั้งสองฝั่งเปลี่ยนพร้อมกัน"],
+         ["AC4.3.4", "จ่ายหนี้ 3,000 หนี้ก่อนจ่าย 3,500", "แก้เป็น 4,000", "ไม่บันทึก จ่ายเกินยอดหนี้"]] },
+  { id: "US4.4", t: "ลบรายการ", p: "Must", r: ["FR3.7"],
+    us: "ในฐานะ ฝน ฉันต้องการลบรายการที่บันทึกผิดหลังยืนยัน เพื่อให้ยอดกลับเป็นเหมือนก่อนบันทึก",
+    f: [["S3", "detail-1", "แตะรายการ กด ลบรายการ (ยังไม่มีในต้นแบบ)"], ["S3", null, "ยืนยันการลบ"], ["S3", "detail-1", "ยอดคำนวณใหม่"]],
+    ac: [["AC4.4.1", "ใช้ 120 จาก 3,500", "ลบรายการ", "ยอดกลับเป็น 3,500.00"],
+         ["AC4.4.2", "ย้ายเงิน 2,000", "ลบฝั่งใดฝั่งหนึ่ง", "ลบทั้งสองฝั่ง ยอดกลับเหมือนก่อนย้าย"],
+         ["AC4.4.3", "เพิ่ม 1,000 ใช้ไปจนเหลือ 500", "ลบ", "ไม่ลบ เพราะยอดจะติดลบ"],
+         ["AC4.4.4", "หน้ายืนยันเปิด", "กดยกเลิก", "รายการยังอยู่"]] },
+  { id: "US5.1", t: "ข้อมูลยังอยู่หลังปิดแอป", p: "Must", r: ["FR5.1", "FR5.4", "NFR7"],
+    us: "ในฐานะ ฝน ฉันต้องการให้ข้อมูลยังอยู่เมื่อปิดแล้วเปิดใหม่ เพื่อไม่ต้องกรอกใหม่ และมั่นใจว่าข้อมูลไม่ถูกส่งไปที่ไหน",
+    f: [["S1", "home", "บันทึกรายการตามปกติ"], ["S1", "home", "ปิดและเปิดใหม่ ข้อมูลเดิมครบ"]],
+    ac: [["AC5.1.1", "มี 3 กล่อง 5 รายการ", "รีเฟรชหรือปิดเปิดเบราว์เซอร์", "ข้อมูลครบ ยอดตรง"],
+         ["AC5.1.2", "เบราว์เซอร์ไม่ให้เก็บข้อมูล", "เปิดแอปหรือบันทึก", "เห็นแถบเตือน ไม่แสดงว่าบันทึกสำเร็จ"],
+         ["AC5.1.3", "ใช้งานทุก flow", "ตรวจเครือข่าย", "ไม่มีข้อมูลส่งออกนอกเครื่อง"]] },
+  { id: "US5.2", t: "สำรองข้อมูลเป็นไฟล์", p: "Should", r: ["FR5.2"],
+    us: "ในฐานะ ฝน ฉันต้องการดาวน์โหลดไฟล์สำรองข้อมูลทั้งหมด เพื่อกันข้อมูลหายเมื่อล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง",
+    f: [["S1", "home", "กดปุ่ม ข้อมูล ที่หัวหน้าจอ"], ["S6", null, "จัดการข้อมูล กด สำรองข้อมูล (หน้าใหม่)"], ["S6", null, "ได้ไฟล์ kluengngoen-วันที่.json"]],
+    ac: [["AC5.2.1", "มี 3 กล่อง 5 รายการ", "กดสำรองข้อมูล", "ได้ไฟล์ชื่อมีวันที่ มีทุกกล่องและรายการ"],
+         ["AC5.2.2", "ยังไม่มีกล่อง", "กดสำรองข้อมูล", "ได้ไฟล์ว่างที่นำเข้ากลับได้"]] },
+  { id: "US5.3", t: "นำเข้าไฟล์สำรอง", p: "Should", r: ["FR5.3"],
+    us: "ในฐานะ ฝน ฉันต้องการนำไฟล์สำรองกลับเข้าแอป เพื่อกู้ข้อมูลหรือย้ายไปเครื่องใหม่",
+    f: [["S1", "home", "กดปุ่ม ข้อมูล"], ["S6", null, "กด นำเข้าไฟล์ เลือกไฟล์"], ["S6", null, "ยืนยันแทนที่ข้อมูล"], ["S1", "home", "แสดงข้อมูลจากไฟล์"]],
+    ac: [["AC5.3.1", "ไฟล์มี 3 กล่อง 5 รายการ", "นำเข้าแล้วยืนยัน", "แสดงข้อมูลตามไฟล์ ข้อมูลเดิมถูกแทนที่"],
+         ["AC5.3.2", "ไฟล์รูปภาพหรือไฟล์เสีย", "นำเข้า", "เห็น \"ไฟล์นี้ไม่ใช่ไฟล์สำรองของกล่องเงิน\" ข้อมูลเดิมครบ"],
+         ["AC5.3.3", "ไฟล์ทำให้ยอดติดลบ", "นำเข้า", "ไม่นำเข้า แจ้งเหตุผล"],
+         ["AC5.3.4", "หน้ายืนยันเปิด", "กดยกเลิก", "ข้อมูลเดิมไม่เปลี่ยน"]] },
+];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let prio = "all", fid = "hi";
+function link(state) { return `${P}${fid === "low" ? "?fid=low" : ""}#${MAP[state] || state}`; }
+function render() {
+  let html = "", last = "";
+  S.filter(s => prio === "all" || s.p === prio).forEach(s => {
+    const g = s.id.split(".")[0];
+    if (g !== last) { html += `<h2 class="grp">${esc(G[g])}</h2>`; last = g; }
+    const flow = s.f.map(([scr, st0, txt], i) => { const st = st0 || (scr === "S6" ? S6 : null); return `${i ? '<span class="ar" aria-hidden="true">→</span>' : ""}<span class="st">${st
+        ? `<a class="scr" href="${link(st)}" target="_blank" rel="noopener" aria-label="เปิด ${scr} ในต้นแบบ">${scr}</a>`
+        : `<span class="scr" title="เปิดจากหน้าก่อนหน้าในต้นแบบ">${scr}</span>`}${esc(txt.replace(/ \(ยังไม่มีในต้นแบบ\)| \(การเลือกแหล่งเงินยังไม่มีในต้นแบบ\)| \(หน้าใหม่\)/g, ""))}</span>`; }).join("");
+    const ac = s.ac.map(([id, g1, w, t]) => `<li><b>${id}</b><span class="gwt">Given</span> ${esc(g1)} <span class="gwt">When</span> ${esc(w)} <span class="gwt">Then</span> ${esc(t)}</li>`).join("");
+    html += `<details class="story ${s.p === "Should" ? "should" : ""}" id="${s.id}">
+      <summary><span class="sid">${s.id}</span><span class="ttl">${esc(s.t)}</span><span class="pill ${s.p === "Should" ? "should" : ""}">${s.p}</span></summary>
+      <div class="body"><p class="us">${esc(s.us)}</p>
+        <div class="lbl">Flow</div><div class="flow">${flow}</div>
+        <div class="lbl">Acceptance criteria</div><ul class="ac">${ac}</ul>
+        <p class="reqs">Requirement: ${s.r.map(r => `<a href="index.html#reqs">${r}</a>`).join(", ")}</p></div></details>`;
+  });
+  document.getElementById("list").innerHTML = html;
+  if (location.hash) { const d = document.getElementById(location.hash.slice(1)); if (d) d.open = true; }
+}
+document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { prio = b.dataset.p; document.querySelectorAll("[data-p]").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
+document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { fid = b.dataset.f; document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
+document.getElementById("all").onclick = () => { const ds = document.querySelectorAll("details.story"); const open = [...ds].some(d => !d.open); ds.forEach(d => d.open = open); };
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+/*
+ * Project theme: กล่องเงิน (Expense Tracker)
+ * Overrides only the Base tokens this project changes, plus its own tokens (--kg-*).
+ * Load after ../base/tokens.css and ../base/components.css.
+ */
+:root {
+  /* Primary: teal (Base default is blue) */
+  --ds-primary: #0f9d8a;
+  --ds-primary-strong: #0b7f70;   /* 4.9:1 on white: used for text and hover */
+  --ds-primary-soft: #e8f7f4;
+  --ds-focus: #0b7f70;
+
+  /* Box type colours (project tokens). Text on them is white; each passes 4.5:1 for bold 12px+ badges */
+  --kg-daily: #2563c9;
+  --kg-saving: #0f7f55;
+  --kg-debt: #c42b31;
+  --kg-other: #7048c4;
+}
+
+/* Wireframe view keeps box types distinguishable by label only */
+:root.ds-lowfi, .ds-lowfi {
+  --kg-daily: #1f2328; --kg-saving: #1f2328; --kg-debt: #1f2328; --kg-other: #1f2328;
+}

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Flow: กล่องเงิน (low-fi)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #eceef1; color: #1f2328; }
+  .top { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid #d5d9de; padding: 10px 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .top h1 { font-size: 16px; margin: 0 12px 0 0; }
+  .top button, .top a { font: inherit; font-size: 13px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #c4cad1; background: #fff; color: #1f2328; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .top button[aria-pressed="true"] { background: #1f2328; color: #fff; border-color: #1f2328; }
+  .top .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .top .spacer { flex: 1; }
+  .viewport { overflow: auto; padding: 16px; }
+  .canvas { position: relative; width: 1760px; height: 1240px; transform-origin: 0 0; }
+  svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  svg.lines path { fill: none; stroke-width: 2.5; transition: opacity .2s; }
+  svg.lines path.err { stroke-dasharray: 7 6; }
+  .dim { opacity: .08; }
+  .scr.dim { opacity: .3; }
+  .tag { position: absolute; transform: translate(-50%, -50%); background: #fff; border: 2px solid; border-radius: 999px; padding: 3px 10px 3px 4px; font-size: 12px; white-space: nowrap; display: flex; align-items: center; gap: 6px; transition: opacity .2s; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .tag b { color: #fff; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+
+  /* Mini screens: low-fi grayscale, drawn from the prototype (index.html) */
+  .scr { position: absolute; width: 270px; }
+  .scr .title { font-size: 13px; font-weight: 700; margin-bottom: 6px; display: flex; gap: 6px; align-items: center; }
+  .scr .title .id { background: #1f2328; color: #fff; border-radius: 5px; padding: 1px 6px; font-size: 11px; }
+  .scr .title a { margin-left: auto; font-size: 11px; font-weight: 400; color: #1f2328; }
+  .ph { width: 270px; height: 500px; background: #fff; border: 5px solid #1f2328; border-radius: 26px; overflow: hidden; position: relative; font-size: 11px; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+  .scr.err .ph { border-style: dashed; border-color: #777; }
+  .ph .hd { display: flex; align-items: center; gap: 6px; padding: 18px 12px 8px; border-bottom: 2px solid #1f2328; font-weight: 700; font-size: 13px; }
+  .ph .bk { width: 24px; height: 24px; border: 1.5px solid #1f2328; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+  .ph .bd { padding: 10px 12px; }
+  .sum { border: 1.5px solid #1f2328; border-radius: 6px; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 10px; }
+  .sum.one { grid-template-columns: 1fr; }
+  .sum small { color: #555; display: block; }
+  .sum strong { font-size: 14px; }
+  .h2 { font-weight: 700; margin: 6px 0 2px; }
+  .hint { color: #555; font-size: 10px; margin-bottom: 6px; }
+  .bx { border: 1.5px solid #1f2328; border-radius: 6px; padding: 8px; display: flex; gap: 6px; align-items: center; margin-bottom: 6px; background: #fff; }
+  .bx .t { border: 1px solid #1f2328; border-radius: 3px; padding: 0 4px; font-size: 9px; }
+  .bx .n { flex: 1; font-weight: 600; }
+  .bx.drag { opacity: .4; }
+  .bx.drop { background: #e2e2e2; border-style: dashed; }
+  .btn { border: 1.5px solid #1f2328; border-radius: 5px; padding: 7px 8px; text-align: center; font-weight: 600; background: #fff; }
+  .btn.p { background: #1f2328; color: #fff; }
+  .btn.g { border-style: dashed; }
+  .foot { position: absolute; left: 10px; right: 10px; bottom: 12px; display: flex; gap: 6px; }
+  .foot .btn { flex: 1; }
+  .empty { border: 1.5px dashed #888; border-radius: 6px; padding: 18px 10px; text-align: center; }
+  .empty .btn { display: inline-block; margin-top: 6px; }
+  .fld { margin-bottom: 8px; }
+  .fld label { font-weight: 600; display: block; margin-bottom: 2px; }
+  .in { border: 1.5px solid #1f2328; border-radius: 5px; padding: 6px; min-height: 26px; color: #333; }
+  .in.sel::after { content: " v"; float: right; }
+  .e { font-weight: 700; margin-top: 2px; }
+  .e::before { content: "! "; }
+  .seg { display: flex; gap: 6px; }
+  .seg .btn { flex: 1; }
+  .row { display: flex; gap: 6px; margin-top: 10px; }
+  .row .btn { flex: 1; }
+  .tx { border-top: 1px solid #bbb; }
+  .tx div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #bbb; }
+  .shade { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 3px solid #1f2328; border-radius: 14px 14px 0 0; padding: 12px; }
+  .toast { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); background: #1f2328; color: #fff; border-radius: 5px; padding: 4px 10px; white-space: nowrap; }
+  .hot { outline: 2px solid transparent; outline-offset: 2px; border-radius: 6px; }
+
+  .fid { display: inline-flex; border: 1px solid #c4cad1; border-radius: 999px; overflow: hidden; }
+  .fid button { border: 0 !important; border-radius: 0 !important; }
+
+  /* ---------- Hi-fi: same screens and layout, with colour, type and depth ----------
+     Draft look for the customer; final tokens come from the Base design system (Design UI stage). */
+  body.hifi { --pri: #0f9d8a; --pri-d: #0b7f70; --ink: #16212e; --mut: #6b7787; --bg: #f3f6f9;
+    --daily: #2f80ed; --saving: #12a36b; --debt: #e5484d; --other: #8e6bd6; }
+  .hifi .ph { border: 8px solid #111827; border-radius: 34px; background: var(--bg); font-family: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif; color: var(--ink); box-shadow: 0 14px 34px rgba(15,23,42,.22); }
+  .hifi .scr.err .ph { border-style: solid; border-color: #111827; box-shadow: 0 0 0 3px #e5484d, 0 14px 34px rgba(15,23,42,.22); }
+  .hifi .ph .hd { border-bottom: 0; background: #fff; padding: 20px 14px 10px; font-size: 14px; }
+  .hifi .ph .bk { border: 0; background: var(--bg); border-radius: 50%; width: 26px; height: 26px; }
+  .hifi .ph .bd { padding: 10px 12px; }
+  .hifi .sum { border: 0; border-radius: 14px; padding: 12px; background: linear-gradient(135deg, var(--pri), #1fb5a0); color: #fff; box-shadow: 0 6px 14px rgba(15,157,138,.35); }
+  .hifi .sum small { color: rgba(255,255,255,.85); }
+  .hifi .sum strong { font-size: 15px; }
+  .hifi .h2 { font-size: 12px; }
+  .hifi .hint { color: var(--mut); }
+  .hifi .bx { border: 0; border-radius: 12px; padding: 10px; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.08); border-left: 5px solid var(--other); font-weight: 600; }
+  .hifi .bx .t { border: 0; border-radius: 999px; padding: 1px 7px; color: #fff; background: var(--other); font-weight: 600; }
+  .hifi .bx .n { font-weight: 600; }
+  .hifi .bx.k-daily { border-left-color: var(--daily); } .hifi .bx.k-daily .t { background: var(--daily); }
+  .hifi .bx.k-saving { border-left-color: var(--saving); } .hifi .bx.k-saving .t { background: var(--saving); }
+  .hifi .bx.k-debt { border-left-color: var(--debt); } .hifi .bx.k-debt .t { background: var(--debt); }
+  .hifi .bx.drag { opacity: .45; transform: rotate(-2deg); }
+  .hifi .bx.drop { background: #e8f7f4; border: 2px dashed var(--pri); border-left-width: 5px; }
+  .hifi .btn { border: 1.5px solid #d7dee6; border-radius: 12px; padding: 9px 8px; color: var(--ink); background: #fff; }
+  .hifi .btn.p { background: var(--pri); border-color: var(--pri); color: #fff; box-shadow: 0 4px 10px rgba(15,157,138,.3); }
+  .hifi .btn.g { border: 1.5px dashed var(--pri); color: var(--pri-d); background: #fff; }
+  .hifi .foot { background: #fff; left: 0; right: 0; bottom: 0; padding: 10px 12px 14px; box-shadow: 0 -4px 12px rgba(15,23,42,.06); }
+  .hifi .empty { border: 0; background: #fff; border-radius: 14px; padding: 22px 12px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+  .hifi .empty::before { content: "\1F4E6"; display: block; font-size: 28px; margin-bottom: 4px; }
+  .hifi .fld label { color: var(--mut); font-weight: 600; font-size: 10.5px; }
+  .hifi .in { border: 1.5px solid #d7dee6; border-radius: 10px; background: #fff; padding: 7px 9px; }
+  .hifi .e { color: #c9353a; }
+  .hifi .fld:has(.e) .in { border-color: #e5484d; background: #fff5f5; }
+  .hifi .seg { background: #e9eef3; border-radius: 12px; padding: 3px; gap: 3px; }
+  .hifi .seg .btn { border: 0; box-shadow: none; background: transparent; padding: 6px; }
+  .hifi .seg .btn.p { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,23,42,.15); }
+  .hifi .tx { border-top: 0; background: #fff; border-radius: 12px; padding: 0 10px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+  .hifi .tx div { border-bottom: 1px solid #eef1f4; }
+  .hifi .tx div:last-child { border-bottom: 0; }
+  .hifi .tx b { color: #c9353a; }
+  .hifi .shade { background: rgba(15,23,42,.45); }
+  .hifi .sheet { border-top: 0; border-radius: 22px 22px 0 0; padding: 10px 12px 14px; }
+  .hifi .sheet::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 2px; background: #cbd3dc; margin: 0 auto 8px; }
+  .hifi .toast { background: var(--ink); border-radius: 999px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>User Flow: กล่องเงิน</h1>
+  <span style="font-size:13px;color:#555">เลือก flow:</span>
+  <button type="button" data-flow="all" aria-pressed="true">ทั้งหมด</button>
+  <button type="button" data-flow="f1" aria-pressed="false"><i class="dot" style="background:#2563eb"></i>1 สร้างกล่องแรก</button>
+  <button type="button" data-flow="f2" aria-pressed="false"><i class="dot" style="background:#16a34a"></i>2 บันทึกรายจ่าย</button>
+  <button type="button" data-flow="f3" aria-pressed="false"><i class="dot" style="background:#d97706"></i>3 ย้ายเงิน</button>
+  <button type="button" data-flow="f4" aria-pressed="false"><i class="dot" style="background:#9333ea"></i>4 จ่ายหนี้</button>
+  <span class="spacer"></span>
+  <span style="font-size:13px;color:#555">มุมมอง:</span>
+  <span class="fid" role="group" aria-label="ระดับความละเอียดของหน้าจอ">
+    <button type="button" data-fid="low" aria-pressed="true">Low-fi</button>
+    <button type="button" data-fid="hi" aria-pressed="false">Hi-fi</button>
+  </span>
+  <button type="button" id="fit">พอดีจอ</button>
+  <button type="button" id="full">100%</button>
+  <a href="index.html" target="_blank" rel="noopener">เปิดต้นแบบที่กดได้</a>
+</div>
+<div class="viewport" id="vp">
+<div class="canvas" id="cv">
+  <svg class="lines" id="lines" aria-hidden="true"><defs></defs></svg>
+
+  <!-- S1 empty -->
+  <div class="scr" id="s1e" style="left:40px;top:60px">
+    <div class="title"><span class="id">S1</span>หน้าแรก (ยังไม่มีกล่อง)<a href="index.html#empty" target="_blank">เปิด</a></div>
+    <div class="ph"><div class="hd">กล่องเงินของฉัน</div><div class="bd">
+      <div class="sum"><div><small>เงินที่มีทั้งหมด</small><strong>0.00 บาท</strong></div><div><small>หนี้คงเหลือ</small><strong>0.00 บาท</strong></div></div>
+      <div class="empty"><div class="h2">ยังไม่มีกล่องเงิน</div><div>สร้างกล่องแรก เช่น เงินใช้รายวัน เงินเก็บ หรือหนี้สิน</div>
+        <div class="btn p hot" id="s1e-create">+ สร้างกล่องแรก</div></div>
+    </div></div>
+  </div>
+
+  <!-- S2 create -->
+  <div class="scr" id="s2" style="left:420px;top:60px">
+    <div class="title"><span class="id">S2</span>สร้างกล่องใหม่<a href="index.html#create" target="_blank">เปิด</a></div>
+    <div class="ph"><div class="hd"><span class="bk hot" id="s2-back">&lt;</span>สร้างกล่องใหม่</div><div class="bd">
+      <div class="fld"><label>ชื่อกล่อง</label><div class="in">ใช้จ่ายรายวัน</div></div>
+      <div class="fld"><label>ประเภทกล่อง</label><div class="in sel">เงินใช้รายวัน</div></div>
+      <div class="fld"><label>ยอดเริ่มต้น (บาท)</label><div class="in">3500</div><div class="hint">กล่องหนี้สิน: ใส่ยอดหนี้ที่ยังค้างอยู่</div></div>
+      <div class="row"><div class="btn">ยกเลิก</div><div class="btn p hot" id="s2-save">สร้างกล่อง</div></div>
+    </div></div>
+  </div>
+
+  <!-- S2 error -->
+  <div class="scr err" id="s2x" style="left:420px;top:680px">
+    <div class="title"><span class="id">S2</span>สร้างกล่อง: กรอกไม่ครบ<a href="index.html#create-error" target="_blank">เปิด</a></div>
+    <div class="ph"><div class="hd"><span class="bk">&lt;</span>สร้างกล่องใหม่</div><div class="bd">
+      <div class="fld"><label>ชื่อกล่อง</label><div class="in">&nbsp;</div><div class="e">กรุณาใส่ชื่อกล่อง</div></div>
+      <div class="fld"><label>ประเภทกล่อง</label><div class="in sel">เงินใช้รายวัน</div></div>
+      <div class="fld"><label>ยอดเริ่มต้น (บาท)</label><div class="in">3500</div></div>
+      <div class="hint">ชื่อซ้ำ: "มีกล่องชื่อนี้แล้ว" · ยอดติดลบ: "ใส่ตัวเลขตั้งแต่ 0 ขึ้นไป"</div>
+      <div class="row"><div class="btn">ยกเลิก</div><div class="btn p">สร้างกล่อง</div></div>
+    </div></div>
+  </div>
+
+  <!-- S1 home -->
+  <div class="scr" id="s1" style="left:820px;top:60px">
+    <div class="title"><span class="id">S1</span>หน้าแรก (มีกล่องแล้ว)<a href="index.html#home" target="_blank">เปิด</a></div>
+    <div class="ph"><div class="hd">กล่องเงินของฉัน</div><div class="bd">
+      <div class="sum"><div><small>เงินที่มีทั้งหมด</small><strong>23,500.00</strong></div><div><small>หนี้คงเหลือ</small><strong>12,000.00</strong></div></div>
+      <div class="h2">กล่องทั้งหมด (3)</div>
+      <div class="hint">แตะเพื่อดูรายละเอียด หรือกดแล้วลากไปวางบนอีกกล่องเพื่อย้ายเงิน</div>
+      <div class="bx hot" id="s1-box1"><span class="t">เงินใช้รายวัน</span><span class="n">ใช้จ่ายรายวัน</span>3,500.00</div>
+      <div class="bx hot" id="s1-box2"><span class="t">เงินเก็บ</span><span class="n">เงินเก็บฉุกเฉิน</span>20,000.00</div>
+      <div class="bx hot" id="s1-box3"><span class="t">หนี้สิน</span><span class="n">ผ่อนบัตรเครดิต</span>12,000.00</div>
+      <div class="btn g hot" id="s1-new">+ สร้างกล่องใหม่</div>
+      <div class="foot"><div class="btn p hot" id="s1-rec">+ บันทึกรายการ</div><div class="btn hot" id="s1-move">ย้ายเงิน</div></div>
+    </div></div>
+  </div>
+
+  <!-- S3 detail -->
+  <div class="scr" id="s3" style="left:1220px;top:60px">
+    <div class="title"><span class="id">S3</span>รายละเอียดกล่อง<a href="index.html#detail-1" target="_blank">เปิด</a></div>
+    <div class="ph"><div class="hd"><span class="bk hot" id="s3-back">&lt;</span>ใช้จ่ายรายวัน</div><div class="bd">
+      <div class="sum one"><div><small>เงินใช้รายวัน · ยอดคงเหลือ</small><strong>3,380.00 บาท</strong></div></div>
+      <div class="h2">รายการล่าสุด</div>
+      <div class="tx"><div><span>ใช้เงิน · ข้าวกลางวัน<br><small>เมื่อสักครู่</small></span><b>-120.00</b></div>
+      <div><span>ใช้เงิน · ข้าวกลางวัน<br><small>วันนี้ 12:10</small></span><b>-120.00</b></div></div>
+      <div class="foot"><div class="btn p hot" id="s3-rec">+ บันทึกรายการ</div><div class="btn hot" id="s3-move">ย้ายเงิน</div></div>
+    </div></div>
+  </div>
+
+  <!-- S4 record -->
+  <div class="scr" id="s4" style="left:1440px;top:680px">
+    <div class="title"><span class="id">S4</span>บันทึกรายการ<a href="index.html#record" target="_blank">เปิด</a></div>
+    <div class="ph"><div class="hd"><span class="bk">&lt;</span>บันทึกรายการ</div><div class="bd">
+      <div class="fld"><label>กล่อง</label><div class="in sel">ใช้จ่ายรายวัน (3,500.00)</div></div>
+      <div class="fld"><label>ประเภทรายการ</label><div class="seg"><div class="btn p">ใช้เงิน</div><div class="btn">เพิ่มเงิน</div></div></div>
+      <div class="fld"><label>จำนวนเงิน (บาท)</label><div class="in">120</div></div>
+      <div class="fld"><label>บันทึกช่วยจำ (ไม่บังคับ)</label><div class="in">ข้าวกลางวัน</div></div>
+      <div class="hint">กล่องหนี้สิน: ประเภทเป็น "จ่ายหนี้" และ "หนี้เพิ่ม"</div>
+      <div class="row"><div class="btn">ยกเลิก</div><div class="btn p hot" id="s4-save">บันทึก</div></div>
+    </div></div>
+  </div>
+
+  <!-- S4 error -->
+  <div class="scr err" id="s4x" style="left:1100px;top:680px">
+    <div class="title"><span class="id">S4</span>บันทึกรายการ: ยอดไม่พอ<a href="index.html#record-error" target="_blank">เปิด</a></div>
+    <div class="ph"><div class="hd"><span class="bk">&lt;</span>บันทึกรายการ</div><div class="bd">
+      <div class="fld"><label>กล่อง</label><div class="in sel">ใช้จ่ายรายวัน (3,500.00)</div></div>
+      <div class="fld"><label>ประเภทรายการ</label><div class="seg"><div class="btn p">ใช้เงิน</div><div class="btn">เพิ่มเงิน</div></div></div>
+      <div class="fld"><label>จำนวนเงิน (บาท)</label><div class="in">5000</div><div class="e">ยอดในกล่องไม่พอ (มี 3,500.00 บาท)</div></div>
+      <div class="hint">จำนวนว่างหรือ 0: "ใส่จำนวนเงินมากกว่า 0"</div>
+      <div class="row"><div class="btn">ยกเลิก</div><div class="btn p">บันทึก</div></div>
+    </div></div>
+  </div>
+
+  <!-- S5 move -->
+  <div class="scr" id="s5" style="left:820px;top:680px">
+    <div class="title"><span class="id">S5</span>ย้ายเงิน (หลังลากวาง)<a href="index.html#move-2-3" target="_blank">เปิด</a></div>
+    <div class="ph"><div class="hd">กล่องเงินของฉัน</div><div class="bd">
+      <div class="bx drag"><span class="t">เงินเก็บ</span><span class="n">เงินเก็บฉุกเฉิน</span>20,000.00</div>
+      <div class="bx drop"><span class="t">หนี้สิน</span><span class="n">ผ่อนบัตรเครดิต</span>12,000.00</div></div>
+      <div class="shade"></div>
+      <div class="sheet">
+        <div class="h2" style="font-size:13px">ย้ายเงินระหว่างกล่อง</div>
+        <div class="fld"><label>จากกล่อง</label><div class="in sel">เงินเก็บฉุกเฉิน (20,000.00)</div></div>
+        <div class="fld"><label>ไปกล่อง</label><div class="in sel">ผ่อนบัตรเครดิต (12,000.00)</div><div class="hint">ย้ายเข้ากล่องหนี้สิน = นำเงินไปจ่ายหนี้</div></div>
+        <div class="fld"><label>จำนวนเงิน (บาท)</label><div class="in">2000</div></div>
+        <div class="row" style="margin-top:4px"><div class="btn hot" id="s5-cancel">ยกเลิก</div><div class="btn p hot" id="s5-save">ย้ายเงิน</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S5 error -->
+  <div class="scr err" id="s5e" style="left:40px;top:680px">
+    <div class="title"><span class="id">S5</span>ย้ายเงิน: ยอดไม่พอ<a href="index.html#move-error" target="_blank">เปิด</a></div>
+    <div class="ph"><div class="hd">กล่องเงินของฉัน</div><div class="bd"></div>
+      <div class="shade"></div>
+      <div class="sheet">
+        <div class="h2" style="font-size:13px">ย้ายเงินระหว่างกล่อง</div>
+        <div class="fld"><label>จากกล่อง</label><div class="in sel">เงินเก็บฉุกเฉิน (20,000.00)</div></div>
+        <div class="fld"><label>ไปกล่อง</label><div class="in sel">ผ่อนบัตรเครดิต (12,000.00)</div></div>
+        <div class="fld"><label>จำนวนเงิน (บาท)</label><div class="in">25000</div><div class="e">ยอดในกล่อง เงินเก็บฉุกเฉิน ไม่พอ</div></div>
+        <div class="hint">ต้นทางเป็นหนี้: "ย้ายออกจากกล่องหนี้สินไม่ได้" · เกินยอดหนี้: "เกินยอดหนี้คงเหลือ"</div>
+        <div class="row" style="margin-top:4px"><div class="btn">ยกเลิก</div><div class="btn p">ย้ายเงิน</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// Each link: from = the button or area the user taps, to = the screen it opens.
+const COLORS = { f1: "#2563eb", f2: "#16a34a", f3: "#d97706", f4: "#9333ea" };
+const LINKS = [
+  { n: 1, flow: ["f1"], from: "s1e-create", to: "s2", text: "กด สร้างกล่องแรก" },
+  { n: 2, flow: ["f1"], from: "s2-save", to: "s1", text: "สร้างสำเร็จ" },
+  { n: 3, flow: ["f1"], from: "s2-save", to: "s2x", text: "กรอกไม่ครบ", err: true },
+  { n: 4, flow: ["f1"], from: "s2-back", to: "s1e", text: "ย้อนกลับ หรือ ยกเลิก", err: true },
+  { n: 5, flow: ["f1"], from: "s1-new", to: "s2", text: "สร้างกล่องใหม่" },
+  { n: 6, flow: ["f2", "f4"], from: "s1-box1", to: "s3", text: "แตะกล่อง" },
+  { n: 7, flow: ["f2"], from: "s1-rec", to: "s4", text: "บันทึกรายการ" },
+  { n: 8, flow: ["f2", "f4"], from: "s3-rec", to: "s4", text: "บันทึกรายการ" },
+  { n: 9, flow: ["f2", "f4"], from: "s4-save", to: "s3", text: "บันทึกสำเร็จ" },
+  { n: 10, flow: ["f2"], from: "s4-save", to: "s4x", text: "ยอดไม่พอ", err: true },
+  { n: 11, flow: ["f2"], from: "s3-back", to: "s1", text: "ย้อนกลับ" },
+  { n: 12, flow: ["f3", "f4"], from: "s1-box2", to: "s5", text: "ลากไปวางบนกล่องอื่น" },
+  { n: 13, flow: ["f3"], from: "s1-move", to: "s5", text: "ปุ่มย้ายเงิน" },
+  { n: 14, flow: ["f3"], from: "s3-move", to: "s5", text: "ปุ่มย้ายเงิน" },
+  { n: 15, flow: ["f3", "f4"], from: "s5-save", to: "s1", text: "ย้ายสำเร็จ" },
+  { n: 16, flow: ["f3"], from: "s5-save", to: "s5e", text: "ยอดไม่พอ", err: true },
+  { n: 17, flow: ["f3"], from: "s5-cancel", to: "s1", text: "ยกเลิก", err: true },
+];
+const cv = document.getElementById("cv"), svg = document.getElementById("lines");
+
+function pos(el) { // position relative to the canvas, ignoring zoom
+  let x = 0, y = 0, e = el;
+  while (e && e !== cv) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+}
+function anchor(r, toward) { // nearest side midpoint of r facing point toward
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2, dx = toward.x - cx, dy = toward.y - cy;
+  if (Math.abs(dx) * r.h > Math.abs(dy) * r.w) return { x: dx > 0 ? r.x + r.w : r.x, y: cy, side: dx > 0 ? "r" : "l" };
+  return { x: cx, y: dy > 0 ? r.y + r.h : r.y, side: dy > 0 ? "b" : "t" };
+}
+function draw(active) {
+  const defs = Object.entries(COLORS).map(([k, c]) => `<marker id="m-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join("");
+  document.querySelectorAll(".tag").forEach(t => t.remove());
+  document.querySelectorAll(".hot").forEach(h => { h.classList.remove("on"); h.style.outlineColor = ""; });
+  const count = {};
+  let paths = "";
+  LINKS.forEach(l => {
+    const flow = active === "all" ? l.flow[0] : (l.flow.includes(active) ? active : l.flow[0]);
+    const on = active === "all" || l.flow.includes(active);
+    const color = COLORS[flow];
+    const fromEl = document.getElementById(l.from), toEl = document.querySelector("#" + l.to + " .ph");
+    const a = pos(fromEl), b = pos(toEl);
+    const k = l.to + l.from; count[l.to] = (count[l.to] || 0) + 1;
+    const p1 = anchor(a, { x: b.x + b.w / 2, y: b.y + b.h / 2 });
+    const off = (count[l.to] - 1) * 38 - 40;
+    const raw = anchor(b, { x: p1.x, y: p1.y });
+    const p2 = raw.side === "l" || raw.side === "r" ? { ...raw, y: Math.min(b.y + b.h - 20, Math.max(b.y + 20, raw.y + off)) } : { ...raw, x: Math.min(b.x + b.w - 20, Math.max(b.x + 20, raw.x + off)) };
+    const c = (p, d) => p.side === "r" ? [p.x + d, p.y] : p.side === "l" ? [p.x - d, p.y] : p.side === "b" ? [p.x, p.y + d] : [p.x, p.y - d];
+    const dist = Math.max(60, Math.hypot(p2.x - p1.x, p2.y - p1.y) / 3);
+    const [c1x, c1y] = c(p1, dist), [c2x, c2y] = c(p2, dist);
+    paths += `<path class="${l.err ? "err" : ""} ${on ? "" : "dim"}" stroke="${color}" marker-end="url(#m-${flow})" d="M${p1.x},${p1.y} C${c1x},${c1y} ${c2x},${c2y} ${p2.x},${p2.y}"/>`;
+    // label at the curve midpoint
+    const t = .5, mx = (1-t)**3*p1.x + 3*(1-t)**2*t*c1x + 3*(1-t)*t*t*c2x + t**3*p2.x, my = (1-t)**3*p1.y + 3*(1-t)**2*t*c1y + 3*(1-t)*t*t*c2y + t**3*p2.y;
+    const tag = document.createElement("div");
+    tag.className = "tag" + (on ? "" : " dim");
+    tag.style.left = mx + "px"; tag.style.top = my + "px"; tag.style.borderColor = color;
+    tag.innerHTML = `<b style="background:${color}">${l.n}</b>${l.text}`;
+    cv.appendChild(tag);
+    if (on) { fromEl.classList.add("on"); fromEl.style.outlineColor = color; }
+  });
+  svg.innerHTML = `<defs>${defs}</defs>${paths}`;
+  document.querySelectorAll(".scr").forEach(s => {
+    if (active === "all") return s.classList.remove("dim");
+    const used = LINKS.some(l => l.flow.includes(active) && (l.to === s.id || document.getElementById(l.from).closest(".scr") === s));
+    s.classList.toggle("dim", !used);
+  });
+}
+document.querySelectorAll("[data-flow]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-flow]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  draw(b.dataset.flow);
+});
+function zoom(z) { cv.style.transform = `scale(${z})`; cv.parentElement.style.height = (1240 * z + 32) + "px"; cv.style.marginRight = (1760 * z - 1760) + "px"; cv.style.marginBottom = (1240 * z - 1240) + "px"; }
+document.getElementById("fit").onclick = () => zoom(Math.min(1, (window.innerWidth - 32) / 1760));
+document.getElementById("full").onclick = () => zoom(1);
+// Box colour by type (used by the Hi-fi view)
+const KIND = { "เงินใช้รายวัน": "daily", "เงินเก็บ": "saving", "หนี้สิน": "debt" };
+document.querySelectorAll(".bx").forEach(b => { const t = b.querySelector(".t"); b.classList.add("k-" + (KIND[t && t.textContent] || "other")); });
+// Low-fi / Hi-fi switch, remembered in the address (#hi) so a link can open straight into Hi-fi
+function setFid(f) {
+  document.body.classList.toggle("hifi", f === "hi");
+  document.querySelectorAll("[data-fid]").forEach(b => b.setAttribute("aria-pressed", b.dataset.fid === f));
+  history.replaceState(null, "", f === "hi" ? "#hi" : location.pathname + location.search);
+  // "เปิด" links open the prototype in the same view
+  document.querySelectorAll('a[href^="index.html"]').forEach(a => {
+    const [, hash = ""] = a.getAttribute("href").split("#");
+    a.setAttribute("href", "index.html" + (f === "hi" ? "?fid=hi" : "") + (hash ? "#" + hash : ""));
+  });
+  requestAnimationFrame(() => draw(document.querySelector("[data-flow][aria-pressed=true]").dataset.flow));
+}
+document.querySelectorAll("[data-fid]").forEach(b => b.onclick = () => setFid(b.dataset.fid));
+if (location.hash === "#hi") setFid("hi");
+draw("all");
+zoom(Math.min(1, (window.innerWidth - 32) / 1760));
+</script>
+</body>
+</html>

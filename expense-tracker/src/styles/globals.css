@@ -1,0 +1,120 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+/* Base design system + ธีมโปรเจกต์ (อ่านอย่างเดียว ใช้ร่วมทุกโปรเจกต์ที่ ../design-system/) */
+@import '../../../design-system/base/tokens.css';
+@import '../../../design-system/themes/kluengngoen.css';
+
+/*
+ * ตัวแปรของ shadcn ทุกตัวอ้างถึง token ของ Base และธีม kluengngoen
+ * ห้ามใส่ค่าสีตรง ๆ ที่นี่ ถ้าอยากเปลี่ยนหน้าตา ให้เขียนทับ token ในไฟล์ธีม
+ */
+:root {
+  --background: var(--ds-bg);
+  --foreground: var(--ds-text);
+  --card: var(--ds-surface);
+  --card-foreground: var(--ds-text);
+  --popover: var(--ds-surface);
+  --popover-foreground: var(--ds-text);
+  --primary: var(--ds-primary);
+  --primary-foreground: var(--ds-on-primary);
+  --secondary: var(--ds-surface);
+  --secondary-foreground: var(--ds-text);
+  --muted: var(--ds-surface-sunken);
+  --muted-foreground: var(--ds-text-muted);
+  --accent: var(--ds-primary-soft);
+  --accent-foreground: var(--ds-primary-strong);
+  --destructive: var(--ds-danger);
+  --border: var(--ds-border);
+  --input: var(--ds-border);
+  --ring: var(--ds-focus);
+  --radius: var(--ds-radius-md);
+}
+
+@theme inline {
+  --font-sans: var(--ds-font);
+  --font-heading: var(--ds-font);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--ds-primary-strong);
+  --color-primary-soft: var(--ds-primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--ds-danger-soft);
+  --color-success: var(--ds-success);
+  --color-success-soft: var(--ds-success-soft);
+  --color-warning: var(--ds-warning);
+  --color-warning-soft: var(--ds-warning-soft);
+  --color-info: var(--ds-info);
+  --color-info-soft: var(--ds-info-soft);
+  --color-border: var(--border);
+  --color-border-strong: var(--ds-border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-box-daily: var(--kg-daily);
+  --color-box-saving: var(--kg-saving);
+  --color-box-debt: var(--kg-debt);
+  --color-box-other: var(--kg-other);
+  /* ความโค้งมน: shadcn lg = ปุ่มและช่องกรอก, xl = การ์ด, 2xl = แผ่นเลื่อนและกล่องยืนยัน */
+  --radius-sm: var(--ds-radius-sm);
+  --radius-md: var(--ds-radius-sm);
+  --radius-lg: var(--ds-radius-md);
+  --radius-xl: var(--ds-radius-lg);
+  --radius-2xl: var(--ds-radius-xl);
+  --radius-3xl: var(--ds-radius-xl);
+  --radius-4xl: var(--ds-radius-xl);
+  --shadow-card: var(--ds-shadow-1);
+  --shadow-raised: var(--ds-shadow-2);
+  --shadow-sheet: var(--ds-shadow-3);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    font-family: var(--ds-font);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-muted text-foreground;
+    margin: 0;
+    font-size: var(--ds-text-md);
+    line-height: var(--ds-leading);
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+}
+
+/* โฟกัสที่มองเห็นชัดทุก component (WCAG 2.4.7) */
+:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Journey: กล่องเงิน</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #fff; color: #1f2328; }
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { color: #1f4e8c; font-size: 28px; margin: 0 0 10px; }
+  .lead { font-size: 16px; line-height: 1.7; margin: 0 0 18px; }
+  .toc { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .toc a { min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; border: 1px solid #c4cad1; color: #1f2328; text-decoration: none; font-size: 14px; }
+  .toc a:focus-visible { outline: 3px solid #1f2328; outline-offset: 2px; }
+  section { margin-bottom: 44px; }
+  h2 { font-size: 20px; color: #1f4e8c; margin: 0 0 4px; }
+  .sub { color: #5b6370; font-size: 14px; margin: 0 0 12px; }
+  .scroll { overflow-x: auto; border: 1px solid #d5d9de; }
+  .board { position: relative; }
+  .lane { position: absolute; left: 0; right: 0; border-bottom: 1px solid #d5d9de; }
+  .lane .name { position: absolute; left: 0; top: 0; bottom: 0; width: 110px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; border-right: 1px solid #d5d9de; text-align: center; padding: 4px; }
+  .node { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; line-height: 1.35; padding: 6px 8px; background: #eeeafc; border: 1.5px solid #8b7fd6; border-radius: 6px; }
+  .node.dec { background: none; border: none; }
+  .node.dec::before { content: ""; position: absolute; inset: 0; margin: auto; width: 82%; height: 82%; transform: rotate(45deg) scale(.78, .78); background: #fff6d6; border: 1.5px solid #d6a91a; z-index: -1; }
+  .node.end { background: #e6f4ea; border-color: #5aa66a; }
+  .node .sid { display: block; font-size: 11px; color: #5b6370; }
+  svg.wires { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+  svg.wires path { fill: none; stroke: #4b5563; stroke-width: 1.5; }
+  .wl { position: absolute; font-size: 12px; color: #374151; background: #fff; padding: 0 4px; white-space: nowrap; transform: translate(-50%, -50%); }
+  .strip-title { font-size: 14px; font-weight: 700; color: #1f4e8c; margin: 16px 0 6px; }
+  .strip { display: flex; align-items: center; gap: 0; flex-wrap: wrap; row-gap: 10px; }
+  .chip { min-width: 150px; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #8b7fd6; background: #eeeafc; text-align: center; font-size: 13px; line-height: 1.4; }
+  .chip.state { background: #e3eefc; border-color: #4a7cc4; }
+  .chip.state b { display: block; }
+  .chip.end { background: #e6f4ea; border-color: #5aa66a; }
+  .to { width: 36px; height: 2px; background: #4b5563; position: relative; margin: 0 4px; }
+  .to::after { content: ""; position: absolute; right: -2px; top: -4px; border-left: 8px solid #4b5563; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+  .cap { text-align: center; color: #374151; font-size: 15px; margin-top: 14px; }
+  .links { font-size: 14px; color: #5b6370; }
+  .links a { color: #1f4e8c; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ภาพรวม Journey</h1>
+  <p class="lead">ผู้ใช้ทุกคนเริ่มจากการเปิดแอป จากนั้นแอปจึงตรวจว่าเคยมีกล่องเงินในเครื่องหรือไม่ เพื่อแยกผู้ใช้ใหม่กับผู้ใช้เดิม
+    เอกสารนี้แบ่ง Journey เป็น 3 ส่วน ได้แก่ <b>UJ-01</b> เริ่มใช้ครั้งแรก <b>UJ-02</b> บันทึกรายจ่ายประจำวัน และ <b>UJ-03</b> ย้ายเงินและจ่ายหนี้</p>
+  <nav class="toc" aria-label="เลือก journey">
+    <a href="#uj01">UJ-01 เริ่มใช้ครั้งแรก</a>
+    <a href="#uj02">UJ-02 บันทึกรายจ่ายประจำวัน</a>
+    <a href="#uj03">UJ-03 ย้ายเงินและจ่ายหนี้</a>
+    <a href="user-flow.html" target="_blank" rel="noopener">ดู User Flow (หน้าจอ)</a>
+    <a href="index.html" target="_blank" rel="noopener">เปิดต้นแบบที่กดได้</a>
+  </nav>
+  <div id="journeys"></div>
+  <p class="links">รหัส S1 ถึง S5 ในกล่องคือหน้าจอใน <a href="user-flow.html">User Flow</a> และ <a href="index.html">ต้นแบบที่กดได้</a></p>
+</main>
+
+<script>
+// lane: index of row; c: column; t: text; s: screen id (optional); k: "dec" decision, "end" outcome
+// edge route: "auto" (default), "up"/"down" (same column), "under" (around below the lane), "over" (around above)
+const LANES = [
+  { name: "ผู้ใช้", bg: "#fffbe0" },
+  { name: "แอปกล่องเงิน", bg: "#f5f6fb" },
+  { name: "ข้อมูลในเครื่อง", bg: "#edf6ee" },
+];
+const J = [
+  {
+    id: "uj01", title: "UJ-01 เริ่มใช้ครั้งแรก", sub: "ผู้ใช้ใหม่เปิดแอป สร้างกล่องแรก แล้วเห็นหน้าแรกพร้อมยอดรวม",
+    nodes: [
+      { id: "a", lane: 0, c: 0, t: "เปิดแอปกล่องเงิน" },
+      { id: "b", lane: 1, c: 1, t: "อ่านข้อมูลกล่องที่เคยบันทึก" },
+      { id: "c", lane: 2, c: 2, t: "ส่งกล่องและรายการที่เก็บไว้" },
+      { id: "d", lane: 1, c: 3, t: "มีกล่องแล้วหรือไม่", k: "dec" },
+      { id: "e", lane: 0, c: 4, t: "เห็นหน้าว่าง กดสร้างกล่องแรก", s: "S1" },
+      { id: "f", lane: 0, c: 5, t: "กรอกชื่อ ประเภท ยอดเริ่มต้น", s: "S2" },
+      { id: "g", lane: 1, c: 6, t: "ตรวจข้อมูล ชื่อไม่ว่าง ไม่ซ้ำ ยอดไม่ติดลบ" },
+      { id: "h", lane: 2, c: 7, t: "บันทึกกล่องใหม่" },
+      { id: "i", lane: 1, c: 8, t: "แสดงหน้าแรกพร้อมยอดรวม", s: "S1", k: "end" },
+    ],
+    edges: [
+      ["a", "b"], ["b", "c"], ["c", "d"],
+      ["d", "e", "ผู้ใช้ใหม่"], ["e", "f"], ["f", "g"],
+      ["g", "f", "ข้อมูลผิด: แจ้งให้แก้", "over"],
+      ["g", "h", "ถูกต้อง"], ["h", "i"],
+      ["d", "i", "ผู้ใช้เดิม", "under"],
+    ],
+    stripTitle: "หลังสร้างกล่อง แอปเปิดการใช้งานตามจำนวนกล่อง",
+    strip: [
+      { k: "state", b: "ยังไม่มีกล่อง", t: "เห็นแค่ปุ่มสร้างกล่องแรก" },
+      { t: "สร้างกล่องแรก" },
+      { k: "state", b: "มี 1 กล่อง", t: "บันทึกรายการได้" },
+      { t: "สร้างกล่องที่ 2 ขึ้นไป" },
+      { k: "end", t: "ย้ายเงินระหว่างกล่องได้" },
+    ],
+  },
+  {
+    id: "uj02", title: "UJ-02 บันทึกรายจ่ายประจำวัน", sub: "ใช้เงินนอกแอป เช่น ซื้อข้าว แล้วมาบันทึกในกล่องเงินใช้รายวัน",
+    nodes: [
+      { id: "a", lane: 0, c: 0, t: "ใช้เงินจริงนอกแอป เช่น ซื้อข้าว 120 บาท" },
+      { id: "b", lane: 0, c: 1, t: "เปิดแอป กด + บันทึกรายการ", s: "S1" },
+      { id: "c", lane: 1, c: 2, t: "แสดงฟอร์มบันทึกรายการ", s: "S4" },
+      { id: "d", lane: 0, c: 3, t: "เลือกกล่อง เลือกใช้เงิน ใส่จำนวน", s: "S4" },
+      { id: "e", lane: 1, c: 4, t: "ยอดในกล่องพอหรือไม่", k: "dec" },
+      { id: "f", lane: 2, c: 5, t: "บันทึกรายการ และหักยอดกล่อง" },
+      { id: "g", lane: 1, c: 6, t: "แสดงรายละเอียดกล่อง ยอดลดลง", s: "S3", k: "end" },
+    ],
+    edges: [
+      ["a", "b"], ["b", "c"], ["c", "d"], ["d", "e"],
+      ["e", "d", "ไม่พอ: แจ้งยอดที่มี", "over"],
+      ["e", "f", "พอ"], ["f", "g"],
+    ],
+  },
+  {
+    id: "uj03", title: "UJ-03 ย้ายเงินและจ่ายหนี้", sub: "ลากกล่องต้นทางไปวางบนกล่องปลายทาง แล้วใส่จำนวน ถ้าปลายทางเป็นกล่องหนี้ คือการจ่ายหนี้",
+    nodes: [
+      { id: "a", lane: 0, c: 0, t: "ลากกล่องต้นทางไปวางบนกล่องปลายทาง", s: "S1" },
+      { id: "b", lane: 1, c: 1, t: "เปิดหน้าย้ายเงิน เลือกกล่องไว้ให้", s: "S5" },
+      { id: "c", lane: 0, c: 2, t: "ใส่จำนวน กดย้ายเงิน", s: "S5" },
+      { id: "d", lane: 1, c: 3, t: "ต้นทางไม่ใช่หนี้ ยอดพอ และไม่เกินยอดหนี้", k: "dec" },
+      { id: "e", lane: 1, c: 4, t: "ปลายทางเป็นกล่องหนี้หรือไม่", k: "dec" },
+      { id: "f", lane: 2, c: 5, t: "หักต้นทาง ลดยอดหนี้ปลายทาง" },
+      { id: "g", lane: 2, c: 6, t: "หักต้นทาง เพิ่มยอดปลายทาง" },
+      { id: "h", lane: 1, c: 7, t: "หน้าแรก ยอดสองกล่องอัปเดต", s: "S1", k: "end" },
+    ],
+    edges: [
+      ["a", "b"], ["b", "c"], ["c", "d"],
+      ["d", "c", "ไม่ผ่าน: แจ้งให้แก้จำนวน", "over"],
+      ["d", "e", "ผ่าน"],
+      ["e", "f", "ใช่ (จ่ายหนี้)"], ["e", "g", "ไม่ใช่", "under"],
+      ["f", "h"], ["g", "h"],
+    ],
+    stripTitle: "ทางเลือกสำหรับผู้ใช้คีย์บอร์ดหรือลากไม่ถนัด",
+    strip: [
+      { t: "กดปุ่ม ย้ายเงิน (S1 หรือ S3)" },
+      { t: "เลือกต้นทางและปลายทางเอง" },
+      { k: "end", t: "ต่อขั้นใส่จำนวนเหมือนเดิม" },
+    ],
+  },
+];
+
+const COL = 150, GAP = 34, LEFT = 130, LANE_H = 120, NW = 130, NH = 62;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function render(j) {
+  const cols = Math.max(...j.nodes.map(n => n.c)) + 1;
+  const W = LEFT + cols * COL + 20, H = LANES.length * LANE_H;
+  const box = {};
+  j.nodes.forEach(n => {
+    const w = n.k === "dec" ? 120 : NW, h = n.k === "dec" ? 84 : NH;
+    const x = LEFT + n.c * COL + (COL - w) / 2, y = n.lane * LANE_H + (LANE_H - h) / 2;
+    box[n.id] = { x, y, w, h, cx: x + w / 2, cy: y + h / 2, lane: n.lane, k: n.k };
+  });
+  let paths = "", labels = "";
+  const label = (x, y, t) => { if (t) labels += `<div class="wl" style="left:${x}px;top:${y}px">${esc(t)}</div>`; };
+  j.edges.forEach(([f, t, text, route]) => {
+    const A = box[f], B = box[t];
+    const right = a => a.k === "dec" ? a.x + a.w * .91 : a.x + a.w, leftX = b => b.k === "dec" ? b.x + b.w * .09 : b.x;
+    const top = a => a.k === "dec" ? a.y + a.h * .09 : a.y, bot = a => a.k === "dec" ? a.y + a.h * .91 : a.y + a.h;
+    let d;
+    if (route === "under") {
+      const yy = Math.max(A.lane, B.lane) * LANE_H + LANE_H - 10;
+      d = `M${A.cx},${bot(A)} V${yy} H${B.cx} V${bot(B)}`; label((A.cx + B.cx) / 2, yy - 9, text);
+    } else if (route === "over") {
+      const yy = Math.min(A.lane, B.lane) * LANE_H + 10;
+      d = `M${A.cx},${top(A)} V${yy} H${B.cx} V${top(B)}`; label((A.cx + B.cx) / 2, yy + 9, text);
+    } else if (A.lane === B.lane) {
+      d = `M${right(A)},${A.cy} H${leftX(B)}`; label((right(A) + leftX(B)) / 2, A.cy - 12, text);
+    } else if (B.lane < A.lane) { // going up: leave from top, enter from left
+      d = `M${A.cx},${top(A)} V${B.cy} H${leftX(B)}`; label(A.cx + 44, (top(A) + B.cy) / 2, text);
+    } else { // going down: leave from right, enter from top or left
+      const mx = leftX(B) - 16;
+      d = mx > right(A) + 8 ? `M${right(A)},${A.cy} H${mx} V${B.cy} H${leftX(B)}` : `M${A.cx},${bot(A)} V${top(B)}`;
+      label(mx > right(A) + 8 ? mx : A.cx, (A.cy + B.cy) / 2, text);
+    }
+    paths += `<path d="${d}" marker-end="url(#arr-${j.id})"/>`;
+  });
+  const lanes = LANES.map((l, i) => `<div class="lane" style="top:${i * LANE_H}px;height:${LANE_H}px;background:${l.bg}"><div class="name">${esc(l.name)}</div></div>`).join("");
+  const nodes = j.nodes.map(n => { const b = box[n.id];
+    return `<div class="node ${n.k || ""}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px"><span>${esc(n.t)}${n.s ? `<span class="sid">${n.s}</span>` : ""}</span></div>`; }).join("");
+  const strip = j.strip ? `<div class="strip-title">${esc(j.stripTitle)}</div><div class="strip">${j.strip.map((c, i) =>
+    `${i ? '<span class="to"></span>' : ""}<div class="chip ${c.k || ""}">${c.b ? `<b>${esc(c.b)}</b>` : ""}${esc(c.t)}</div>`).join("")}</div>` : "";
+  return `<section id="${j.id}"><h2>${esc(j.title)}</h2><p class="sub">${esc(j.sub)}</p>
+    <div class="scroll"><div class="board" style="width:${W}px;height:${H}px">${lanes}
+      <svg class="wires" width="${W}" height="${H}"><defs><marker id="arr-${j.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker></defs>${paths}</svg>
+      ${nodes}${labels}</div></div>${strip}</section>`;
+}
+document.getElementById("journeys").innerHTML = J.map(render).join("") +
+  `<p class="cap">ภาพที่ 1 ภาพรวม Journey ตั้งแต่เปิดแอปครั้งแรกจนถึงการย้ายเงินและจ่ายหนี้</p>`;
+</script>
+</body>
+</html>

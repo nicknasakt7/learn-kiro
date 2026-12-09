@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base Design System</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="../themes/kluengngoen.css" id="theme" disabled>
+<style>
+  body { margin: 0; }
+  .gal-top { position: sticky; top: 0; z-index: 20; background: var(--ds-surface); box-shadow: 0 1px 0 var(--ds-border); }
+  .gal-top .in { max-width: 1100px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .gal-top h1 { margin: 0; font-size: 18px; flex: 1; min-width: 200px; }
+  .gal-top label { font-size: 14px; display: flex; gap: 6px; align-items: center; }
+  .gal-top select { min-height: 36px; }
+  .gal { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  .gal-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .gal-nav a { font-size: 13px; padding: 4px 12px; border-radius: 999px; background: var(--ds-surface); border: 1px solid var(--ds-border); color: var(--ds-text); text-decoration: none; }
+  section.g { background: var(--ds-surface); border-radius: var(--ds-radius-lg); box-shadow: var(--ds-shadow-1); padding: 20px; margin-bottom: 20px; scroll-margin-top: 80px; }
+  section.g > h2 { margin: 0 0 4px; font-size: 20px; }
+  section.g > p { margin: 0 0 16px; color: var(--ds-text-muted); font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .sw { border-radius: var(--ds-radius-md); overflow: hidden; border: 1px solid var(--ds-border); font-size: 12px; }
+  .sw i { display: block; height: 56px; }
+  .sw div { padding: 6px 8px; }
+  .sw code, .tok code { font-family: var(--ds-font-mono); font-size: 11.5px; color: var(--ds-text-muted); }
+  .states { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; align-items: end; }
+  .state { display: grid; gap: 6px; }
+  .state > small { color: var(--ds-text-muted); font-size: 12px; }
+  .row-g { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 14px; }
+  .tok { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--ds-gray-100); }
+  .tok:last-child { border-bottom: 0; }
+  .space-bar { background: var(--ds-primary); height: 14px; border-radius: 3px; }
+  .rad { width: 64px; height: 44px; background: var(--ds-primary-soft); border: 2px solid var(--ds-primary); }
+  .shd { width: 110px; height: 60px; background: var(--ds-surface); border-radius: var(--ds-radius-md); }
+  .force-hover { border-color: var(--ds-border-strong) !important; background: var(--ds-gray-50) !important; }
+  .ds-btn--primary.force-hover { background: var(--ds-primary-strong) !important; border-color: var(--ds-primary-strong) !important; }
+  .force-focus { box-shadow: var(--ds-focus-ring) !important; }
+  .force-active { transform: scale(.98); }
+  .input-focus { border-color: var(--ds-primary) !important; box-shadow: 0 0 0 3px var(--ds-primary-soft) !important; }
+  .demo-box { --ds-card-accent: var(--kg-daily, var(--ds-primary)); display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .demo-box > span:not(.ds-badge) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .demo-box strong { margin-left: auto; flex: none; }
+  /* Card states need room: lifted scales up and dragging tilts, so give each cell space around it */
+  .states--cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px 18px; padding: 6px; }
+  .states--cards .state { min-width: 0; }
+  .note { font-size: 13px; color: var(--ds-text-muted); }
+  .phone-sheet { position: relative; height: 320px; border-radius: var(--ds-radius-lg); overflow: hidden; background: var(--ds-bg); border: 1px solid var(--ds-border); }
+  .phone-sheet .ds-overlay { position: absolute; }
+</style>
+</head>
+<body class="ds-root">
+<header class="gal-top"><div class="in">
+  <h1>Base Design System</h1>
+  <label>ธีม <select id="themeSel"><option value="base">Base (ค่าเริ่มต้น)</option><option value="kg">กล่องเงิน</option></select></label>
+  <label>มุมมอง <select id="fidSel"><option value="hi">Hi-fi</option><option value="low">Low-fi</option></select></label>
+  <label>ความโค้งมน <input type="range" id="radius" min="0" max="24" value="10" aria-describedby="rv"> <span id="rv" class="ds-num">10px</span></label>
+</div></header>
+
+<main class="gal">
+  <p class="note">ทุก component อ่านค่าจาก token เท่านั้น โปรเจกต์ปรับหน้าตาด้วยไฟล์ธีมที่เขียนทับ token ลองสลับธีม สลับ Low-fi หรือเลื่อนความโค้งมน เพื่อดูว่า component ทุกตัวเปลี่ยนตามกัน · ไฟล์: <code>tokens.css</code>, <code>components.css</code>, <code>../themes/kluengngoen.css</code> · คำอธิบาย: <a href="../README.md">README.md</a></p>
+  <nav class="gal-nav" aria-label="หมวด">
+    <a href="#color">สี</a><a href="#type">ตัวอักษร</a><a href="#space">ระยะห่าง</a><a href="#radius-s">ความโค้งมน</a><a href="#shadow">เงา</a>
+    <a href="#button">ปุ่ม</a><a href="#field">ช่องกรอก</a><a href="#seg">Segmented</a><a href="#card">การ์ด</a><a href="#badge">Badge</a>
+    <a href="#alert">Alert</a><a href="#meter">Meter</a><a href="#list">List</a><a href="#empty">Empty</a><a href="#overlay">Sheet และ Dialog</a><a href="#toast">Toast</a>
+  </nav>
+
+  <section class="g" id="color"><h2>สี</h2><p>สีหลัก 4 ค่าแต่ละโปรเจกต์เปลี่ยนได้ สีสถานะทุกสีผ่าน contrast 4.5:1 เมื่อเป็นข้อความบนพื้นขาว</p><div class="grid" id="swatches"></div></section>
+
+  <section class="g" id="type"><h2>ตัวอักษร</h2><p>IBM Plex Sans Thai · ข้อความและช่องกรอกใช้ 16px เพื่อไม่ให้ iOS ซูมเมื่อแตะ</p><div id="types"></div></section>
+
+  <section class="g" id="space"><h2>ระยะห่าง</h2><p>ขั้นละ 4px</p><div id="spaces"></div></section>
+
+  <section class="g" id="radius-s"><h2>ความโค้งมน</h2><p>sm ใช้กับ badge · md ใช้กับปุ่มและช่องกรอก · lg ใช้กับการ์ด · xl ใช้กับ sheet และ dialog</p><div class="row-g" id="radii"></div></section>
+
+  <section class="g" id="shadow"><h2>เงา</h2><p>1 ใช้กับการ์ด · 2 ใช้กับการ์ดตอนวางเมาส์และ toast · 3 ใช้กับ sheet, dialog และการ์ดที่กำลังลาก</p><div class="row-g">
+    <div class="state"><div class="shd" style="box-shadow:var(--ds-shadow-1)"></div><small>--ds-shadow-1</small></div>
+    <div class="state"><div class="shd" style="box-shadow:var(--ds-shadow-2)"></div><small>--ds-shadow-2</small></div>
+    <div class="state"><div class="shd" style="box-shadow:var(--ds-shadow-3)"></div><small>--ds-shadow-3</small></div></div></section>
+
+  <section class="g" id="button"><h2>ปุ่ม (Button)</h2><p>สูง 48px (ขั้นต่ำ 44px) · 4 แบบ × 6 สถานะ · <code>.ds-btn .ds-btn--primary | --ghost | --dashed | --danger</code></p><div id="buttons"></div></section>
+
+  <section class="g" id="field"><h2>ช่องกรอก (Field)</h2><p>label อยู่ด้านบนเสมอ ข้อความผิดพลาดอยู่ใต้ช่องและมีเครื่องหมาย ! ไม่ใช้สีอย่างเดียว · <code>.ds-field .ds-label .ds-input .ds-select .ds-hint .ds-error</code></p>
+    <div class="states">
+      <div class="state"><small>ปกติ (ว่าง)</small><div class="ds-field" style="margin:0"><label class="ds-label" for="f1">ชื่อกล่อง</label><input class="ds-input" id="f1" placeholder="เช่น ใช้จ่ายรายวัน"></div></div>
+      <div class="state"><small>โฟกัส</small><div class="ds-field" style="margin:0"><label class="ds-label" for="f2">ชื่อกล่อง</label><input class="ds-input input-focus" id="f2" value="ใช้จ่าย"></div></div>
+      <div class="state"><small>กรอกแล้ว</small><div class="ds-field" style="margin:0"><label class="ds-label" for="f3">จำนวนเงิน (บาท)</label><input class="ds-input ds-input--money" id="f3" value="3,500.00" inputmode="decimal"></div></div>
+      <div class="state"><small>ผิดพลาด</small><div class="ds-field" style="margin:0"><label class="ds-label" for="f4">ชื่อกล่อง</label><input class="ds-input" id="f4" aria-invalid="true" aria-describedby="f4e"><div class="ds-error" id="f4e">กรุณาใส่ชื่อกล่อง</div></div></div>
+      <div class="state"><small>ปิดใช้งาน</small><div class="ds-field" style="margin:0"><label class="ds-label" for="f5">กล่อง</label><input class="ds-input" id="f5" value="ใช้จ่ายรายวัน" disabled></div></div>
+      <div class="state"><small>Select + คำอธิบาย</small><div class="ds-field" style="margin:0"><label class="ds-label" for="f6">งบต่อวัน <span class="ds-optional">(ไม่บังคับ)</span></label><select class="ds-select" id="f6"><option>เงินใช้รายวัน</option></select><div class="ds-hint">เว้นว่างถ้าไม่ต้องการงบ</div></div></div>
+    </div></section>
+
+  <section class="g" id="seg"><h2>Segmented control</h2><p>เลือกหนึ่งอย่าง เช่น ประเภทรายการ · <code>.ds-seg</code> + <code>aria-pressed</code></p>
+    <div class="states"><div class="state"><small>เลือกอันแรก</small><div class="ds-seg" role="group" aria-label="ประเภทรายการ"><button type="button" aria-pressed="true">ใช้เงิน</button><button type="button" aria-pressed="false">เพิ่มเงิน</button></div></div>
+    <div class="state"><small>มีตัวเลือกปิดใช้งาน</small><div class="ds-seg" role="group" aria-label="ตัวอย่าง"><button type="button" aria-pressed="false">จ่ายหนี้</button><button type="button" aria-pressed="true">หนี้เพิ่ม</button><button type="button" disabled>ย้าย</button></div></div></div></section>
+
+  <section class="g" id="card"><h2>การ์ด (Card)</h2><p><code>.ds-card</code> + <code>--interactive | --accent | --hero</code> · สถานะสำหรับการลาก: <code>.is-lifted .is-dragging .is-drop-target</code></p>
+    <div class="states states--cards">
+      <div class="state"><small>ปกติ</small><div class="ds-card">เนื้อหาการ์ด</div></div>
+      <div class="state"><small>กดได้ + แถบสี</small><div class="ds-card ds-card--interactive ds-card--accent demo-box" tabindex="0"><span class="ds-badge ds-badge--solid" style="--ds-badge-bg:var(--kg-daily,var(--ds-primary))">รายวัน</span><span>ใช้จ่ายรายวัน</span><strong class="ds-num">3,500.00</strong></div></div>
+      <div class="state"><small>โฟกัส</small><div class="ds-card ds-card--interactive ds-card--accent demo-box force-focus"><span class="ds-badge">รายวัน</span><span>ใช้จ่ายรายวัน</span><strong class="ds-num">3,500.00</strong></div></div>
+      <div class="state"><small>ยกขึ้น (กดค้างครบ)</small><div class="ds-card ds-card--accent demo-box is-lifted"><span class="ds-badge">เงินเก็บ</span><span>ฉุกเฉิน</span><strong class="ds-num">20,000.00</strong></div></div>
+      <div class="state"><small>กำลังลาก (ต้นทาง)</small><div class="ds-card ds-card--accent demo-box is-dragging"><span class="ds-badge">เงินเก็บ</span><span>ฉุกเฉิน</span><strong class="ds-num">20,000.00</strong></div></div>
+      <div class="state"><small>ปลายทางที่วางได้</small><div class="ds-card ds-card--accent demo-box is-drop-target"><span class="ds-badge">หนี้สิน</span><span>บัตรเครดิต</span><strong class="ds-num">12,000.00</strong></div></div>
+      <div class="state"><small>เลือกอยู่</small><div class="ds-card" aria-selected="true">เลือกอยู่</div></div>
+      <div class="state"><small>ปิดใช้งาน</small><div class="ds-card" aria-disabled="true">ใช้ไม่ได้</div></div>
+      <div class="state"><small>Hero (สรุปยอด)</small><div class="ds-card ds-card--hero"><div class="ds-muted" style="font-size:13px">เงินที่มีทั้งหมด</div><div class="ds-num" style="font-size:22px;font-weight:700">23,500.00</div></div></div>
+    </div></section>
+
+  <section class="g" id="badge"><h2>Badge</h2><p><code>.ds-badge</code> + <code>--primary | --success | --warning | --danger | --solid</code> หรือกำหนดสีเองผ่าน <code>--ds-badge-bg</code></p>
+    <div class="row-g"><span class="ds-badge">Neutral</span><span class="ds-badge ds-badge--primary">Primary</span><span class="ds-badge ds-badge--success">สำเร็จ</span><span class="ds-badge ds-badge--warning">ครบงบ</span><span class="ds-badge ds-badge--danger">⚠ เกินงบ</span>
+      <span class="ds-badge ds-badge--solid" style="--ds-badge-bg:var(--kg-daily,#2563c9)">เงินใช้รายวัน</span><span class="ds-badge ds-badge--solid" style="--ds-badge-bg:var(--kg-saving,#0f7f55)">เงินเก็บ</span><span class="ds-badge ds-badge--solid" style="--ds-badge-bg:var(--kg-debt,#c42b31)">หนี้สิน</span><span class="ds-badge ds-badge--solid" style="--ds-badge-bg:var(--kg-other,#7048c4)">อื่น ๆ</span></div>
+    <p class="note">สีตามประเภทกล่องเป็น token ของโปรเจกต์กล่องเงิน (<code>--kg-*</code>) ไม่อยู่ใน Base</p></section>
+
+  <section class="g" id="alert"><h2>Alert</h2><p>ข้อความแจ้งในหน้า มีไอคอนและข้อความเสมอ · <code>.ds-alert--success | --warning | --danger</code></p>
+    <div class="ds-stack"><div class="ds-alert" role="status"><span class="ds-alert__icon" aria-hidden="true">ℹ</span>ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น</div>
+      <div class="ds-alert ds-alert--success" role="status"><span class="ds-alert__icon" aria-hidden="true">✓</span>สำรองข้อมูลแล้ว</div>
+      <div class="ds-alert ds-alert--warning" role="status"><span class="ds-alert__icon" aria-hidden="true">⚠</span>ข้อมูลจะไม่ถูกบันทึกในเครื่องนี้</div>
+      <div class="ds-alert ds-alert--danger" role="alert"><span class="ds-alert__icon" aria-hidden="true">⚠</span>เกินงบวันนี้ 50.00 บาท</div></div></section>
+
+  <section class="g" id="meter"><h2>Meter</h2><p>ใช้แสดงยอดใช้เทียบงบ · <code>.ds-meter</code> + <code>style="--ds-meter:57%"</code> · <code>.is-full</code> และ <code>.is-over</code></p>
+    <div class="states"><div class="state"><small>57% (ปกติ)</small><div class="ds-meter" role="img" aria-label="ใช้ไป 57 เปอร์เซ็นต์ของงบ"><span style="--ds-meter:57%"></span></div></div>
+      <div class="state"><small>100% (ครบงบ)</small><div class="ds-meter is-full" role="img" aria-label="ครบงบ"><span style="--ds-meter:100%"></span></div></div>
+      <div class="state"><small>เกินงบ</small><div class="ds-meter is-over" role="img" aria-label="เกินงบ"><span style="--ds-meter:100%"></span></div></div></div></section>
+
+  <section class="g" id="list"><h2>List</h2><p>รายการ เช่น รายการเงินในกล่อง แต่ละแถวกดได้ · <code>.ds-list .ds-list-item</code></p>
+    <ul class="ds-list"><li><button class="ds-list-item" type="button"><span class="ds-list-item__main">ใช้เงิน · ข้าวกลางวัน<div class="ds-list-item__meta">วันนี้ 12:10</div></span><strong class="ds-num" style="color:var(--ds-danger)">-120.00</strong></button></li>
+      <li><button class="ds-list-item" type="button"><span class="ds-list-item__main">ย้ายเข้า · จาก เงินเก็บ<div class="ds-list-item__meta">เมื่อวาน</div></span><strong class="ds-num" style="color:var(--ds-success)">+2,000.00</strong></button></li></ul></section>
+
+  <section class="g" id="empty"><h2>Empty state</h2><p>ไอคอน คำอธิบาย และปุ่มทำต่อ · <code>.ds-empty</code></p>
+    <div class="ds-empty"><div class="ds-empty__icon" aria-hidden="true">📦</div><h2>ยังไม่มีกล่องเงิน</h2><p>สร้างกล่องแรก เช่น เงินใช้รายวัน เงินเก็บ หรือหนี้สิน</p><button class="ds-btn ds-btn--primary" type="button">+ สร้างกล่องแรก</button></div></section>
+
+  <section class="g" id="overlay"><h2>Sheet และ Dialog</h2><p>Sheet เลื่อนขึ้นจากด้านล่าง ใช้กับฟอร์มสั้น เช่น ย้ายเงิน · Dialog อยู่กลางจอ ใช้ยืนยันการลบหรือแทนที่ข้อมูล · ทั้งสองแบบกด Escape เพื่อปิด และโฟกัสกลับไปที่ปุ่มเดิม</p>
+    <div class="states" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
+      <div class="phone-sheet"><div class="ds-overlay"><div class="ds-sheet" role="dialog" aria-label="ตัวอย่าง sheet"><h2>ย้ายเงินระหว่างกล่อง</h2><div class="ds-field"><label class="ds-label" for="s1">จำนวนเงิน (บาท)</label><input class="ds-input ds-input--money" id="s1" value="2,000.00"></div><div class="ds-actions" style="margin-top:0"><button class="ds-btn" type="button">ยกเลิก</button><button class="ds-btn ds-btn--primary" type="button">ย้ายเงิน</button></div></div></div></div>
+      <div class="phone-sheet"><div class="ds-overlay ds-overlay--center"><div class="ds-dialog" role="alertdialog" aria-label="ตัวอย่าง dialog"><h2>ลบกล่อง "ใช้จ่ายรายวัน"?</h2><p class="ds-muted" style="margin:0">ยอด 3,380.00 บาท และ 2 รายการจะหายไป</p><div class="ds-actions"><button class="ds-btn" type="button">ยกเลิก</button><button class="ds-btn ds-btn--danger" type="button">ลบกล่อง</button></div></div></div></div>
+    </div></section>
+
+  <section class="g" id="toast"><h2>Toast</h2><p>ข้อความสถานะสั้น ๆ หายไปเองใน 3 วินาที · <code>role="status"</code></p>
+    <div class="row-g"><button class="ds-btn" type="button" data-toast="">บันทึกแล้ว</button><button class="ds-btn" type="button" data-toast="ds-toast--warning">⚠ เกินงบวันนี้ 50.00 บาท</button><button class="ds-btn" type="button" data-toast="ds-toast--danger">บันทึกไม่สำเร็จ</button></div></section>
+</main>
+
+<script>
+const root = document.documentElement, body = document.body;
+const css = n => getComputedStyle(body).getPropertyValue(n).trim();
+const COLORS = ["--ds-primary", "--ds-primary-strong", "--ds-primary-soft", "--ds-success", "--ds-warning", "--ds-danger", "--ds-info",
+  "--ds-gray-900", "--ds-gray-700", "--ds-gray-500", "--ds-gray-300", "--ds-gray-200", "--ds-gray-100", "--ds-gray-50"];
+const KG = ["--kg-daily", "--kg-saving", "--kg-debt", "--kg-other"];
+function drawTokens() {
+  const list = [...COLORS, ...(document.getElementById("theme").disabled ? [] : KG)];
+  document.getElementById("swatches").innerHTML = list.map(n => `<div class="sw"><i style="background:var(${n})"></i><div><code>${n}</code><br>${css(n)}</div></div>`).join("");
+}
+document.getElementById("types").innerHTML = [["--ds-text-2xl", "ยอดรวม 23,500.00"], ["--ds-text-xl", "หัวข้อหน้า"], ["--ds-text-lg", "หัวข้อส่วน / ชื่อแอป"], ["--ds-text-md", "ข้อความทั่วไปและช่องกรอก"], ["--ds-text-sm", "label, คำอธิบาย, ข้อความผิดพลาด"], ["--ds-text-xs", "badge เท่านั้น"]]
+  .map(([n, t]) => `<div class="tok"><code style="width:130px">${n}</code><span style="font-size:var(${n})">${t}</span></div>`).join("");
+document.getElementById("spaces").innerHTML = [1, 2, 3, 4, 5, 6, 8].map(i => `<div class="tok"><code style="width:130px">--ds-space-${i}</code><span class="space-bar" style="width:var(--ds-space-${i})"></span><span class="ds-num">${i * 4}px</span></div>`).join("");
+document.getElementById("radii").innerHTML = ["sm", "md", "lg", "xl", "pill"].map(n => `<div class="state"><div class="rad" style="border-radius:var(--ds-radius-${n})"></div><small>--ds-radius-${n}</small></div>`).join("");
+const VARIANTS = [["", "Secondary"], ["ds-btn--primary", "Primary"], ["ds-btn--ghost", "Ghost"], ["ds-btn--danger", "Danger"]];
+const STATES = [["", "ปกติ"], ["force-hover", "วางเมาส์"], ["force-active", "กดอยู่"], ["force-focus", "โฟกัส (คีย์บอร์ด)"], ["disabled", "ปิดใช้งาน"], ["busy", "กำลังบันทึก"]];
+document.getElementById("buttons").innerHTML = VARIANTS.map(([v, name]) =>
+  `<div class="row-g"><strong style="width:90px">${name}</strong>${STATES.map(([s, l]) =>
+    `<div class="state"><button type="button" class="ds-btn ${v} ${s === "disabled" || s === "busy" ? "" : s}" ${s === "disabled" ? "disabled" : ""} ${s === "busy" ? 'aria-busy="true"' : ""}>บันทึก</button><small>${l}</small></div>`).join("")}</div>`).join("")
+  + `<div class="row-g"><strong style="width:90px">อื่น ๆ</strong><div class="state"><button class="ds-btn ds-btn--dashed" type="button">+ สร้างกล่องใหม่</button><small>Dashed</small></div><div class="state"><button class="ds-btn ds-btn--icon" type="button" aria-label="ย้อนกลับ">‹</button><small>Icon (44px)</small></div><div class="state"><button class="ds-btn ds-btn--sm" type="button">Small</button><small>Small (เดสก์ท็อป)</small></div></div>`;
+document.querySelectorAll("[data-toast]").forEach(b => b.onclick = () => {
+  const t = document.createElement("div"); t.className = "ds-toast " + b.dataset.toast; t.setAttribute("role", "status"); t.textContent = b.textContent;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+});
+const q = new URLSearchParams(location.search);
+function setTheme(v) { document.getElementById("theme").disabled = v !== "kg"; document.getElementById("themeSel").value = v; requestAnimationFrame(drawTokens); }
+function setFid(v) { body.classList.toggle("ds-lowfi", v === "low"); document.getElementById("fidSel").value = v; requestAnimationFrame(drawTokens); }
+document.getElementById("themeSel").onchange = e => setTheme(e.target.value);
+document.getElementById("fidSel").onchange = e => setFid(e.target.value);
+document.getElementById("radius").oninput = e => {
+  const r = +e.target.value; document.getElementById("rv").textContent = r + "px";
+  [["sm", .6], ["md", 1], ["lg", 1.4], ["xl", 2.2]].forEach(([n, k]) => body.style.setProperty(`--ds-radius-${n}`, Math.round(r * k) + "px"));
+};
+setTheme(q.get("theme") === "kg" ? "kg" : "base");
+setFid(q.get("fid") === "low" ? "low" : "hi");
+</script>
+</body>
+</html>
